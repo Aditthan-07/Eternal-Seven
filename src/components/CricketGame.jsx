@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 
 // Core CSK Final Over Shot Definitions
 const LEG_SIDE_SHOTS = [
@@ -55,6 +55,69 @@ const CricketGame = () => {
     currentBalls: 6
   });
 
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+
+    const ctx = canvas.getContext('2d');
+    const game = gameRef.current;
+    game.ctx = ctx;
+    game.canvas = canvas;
+
+    const initGame = () => {
+      game.batsman = {
+        x: canvas.width / 2,
+        y: canvas.height - 100,
+        width: 16,
+        height: 42,
+        batWidth: 42,
+        batHeight: 8
+      };
+
+      game.ball = null;
+      game.hitBall = null;
+      game.currentShot = null;
+      game.ballInAir = false;
+      game.waitingForNextBall = false;
+      game.countdownActive = false;
+      game.currentSixes = 0;
+      game.currentBalls = 6;
+      game.currentBallIndex = 0;
+    };
+
+    const drawField = () => {
+      // Base stadium backdrop
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    };
+
+    const update = () => {};
+
+    const render = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      drawField();
+      update();
+      game.animationId = requestAnimationFrame(render);
+    };
+
+    if (gameState === 'playing') {
+      if (!game.animationId) {
+        initGame();
+        render();
+      }
+    } else if (game.animationId) {
+      cancelAnimationFrame(game.animationId);
+      game.animationId = null;
+    }
+
+    return () => {
+      if (game.animationId) {
+        cancelAnimationFrame(game.animationId);
+        game.animationId = null;
+      }
+    };
+  }, [gameState]);
+
   const startGame = () => {
     setGameState('playing');
     setScore(0);
@@ -78,6 +141,17 @@ const CricketGame = () => {
             >
               START CHASE
             </button>
+          </div>
+        )}
+
+        {gameState === 'playing' && (
+          <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden my-0.5">
+            <canvas
+              ref={canvasRef}
+              width={600}
+              height={700}
+              className="w-full max-w-[600px] aspect-[6/7] border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer"
+            />
           </div>
         )}
       </div>
