@@ -96,7 +96,7 @@ class SoundFx {
     this.ctx = null;
     this.muted = false;
   }
-
+  
   init() {
     if (!this.ctx && typeof window !== 'undefined') {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -106,34 +106,34 @@ class SoundFx {
       this.ctx.resume().catch(() => {});
     }
   }
-
+  
   playBatCrack() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
-
+    
     // High-frequency leather impact noise
     const bufferSize = Math.floor(this.ctx.sampleRate * 0.04);
     const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
     const output = noiseBuffer.getChannelData(0);
     for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
-
+    
     const noise = this.ctx.createBufferSource();
     noise.buffer = noiseBuffer;
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'bandpass';
     filter.frequency.setValueAtTime(2600, t);
     filter.Q.setValueAtTime(3.0, t);
-
+    
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.9, t);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
-
+    
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(this.ctx.destination);
     noise.start(t);
     noise.stop(t + 0.045);
-
+    
     // Body resonance
     const osc = this.ctx.createOscillator();
     const oscGain = this.ctx.createGain();
@@ -147,11 +147,11 @@ class SoundFx {
     osc.start(t);
     osc.stop(t + 0.085);
   }
-
+  
   playSixRoar() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
-
+    
     // Pinkish roaring noise
     const bufferSize = Math.floor(this.ctx.sampleRate * 1.4);
     const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
@@ -164,32 +164,32 @@ class SoundFx {
       b2 = 0.86 * b2 + white * 0.25;
       output[i] = (b0 + b1 + b2) * 0.35;
     }
-
+    
     const noise = this.ctx.createBufferSource();
     noise.buffer = noiseBuffer;
-
+    
     const filter = this.ctx.createBiquadFilter();
     filter.type = 'lowpass';
     filter.frequency.setValueAtTime(450, t);
     filter.frequency.linearRampToValueAtTime(1400, t + 0.5);
     filter.frequency.exponentialRampToValueAtTime(300, t + 1.4);
-
+    
     const gain = this.ctx.createGain();
     gain.gain.setValueAtTime(0.01, t);
     gain.gain.linearRampToValueAtTime(0.7, t + 0.35);
     gain.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
-
+    
     noise.connect(filter);
     filter.connect(gain);
     gain.connect(this.ctx.destination);
     noise.start(t);
     noise.stop(t + 1.45);
   }
-
+  
   playWicketClatter() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
-
+    
     const freqs = [380, 520, 710];
     freqs.forEach((freq, idx) => {
       const osc = this.ctx.createOscillator();
@@ -205,7 +205,7 @@ class SoundFx {
       osc.stop(t + idx * 0.03 + 0.19);
     });
   }
-
+  
   playFanfare() {
     if (this.muted || !this.ctx) return;
     const t = this.ctx.currentTime;
@@ -238,7 +238,7 @@ const CricketGame = () => {
   const [countdown, setCountdown] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
   const [canRestart, setCanRestart] = useState(true);
-
+  
   const gameRef = useRef({
     ball: null,
     batsman: null,
@@ -313,12 +313,12 @@ const CricketGame = () => {
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
-
+    
     const ctx = canvas.getContext('2d');
     const game = gameRef.current;
     game.ctx = ctx;
     game.canvas = canvas;
-
+    
     const initGame = () => {
       game.batsman = {
         x: canvas.width / 2,
@@ -328,7 +328,7 @@ const CricketGame = () => {
         batWidth: 42,
         batHeight: 8
       };
-
+      
       game.initialFielderPositions = [
         { x: canvas.width / 2, y: 80 },
         { x: canvas.width / 2 - 150, y: 200 },
@@ -341,7 +341,7 @@ const CricketGame = () => {
         { x: canvas.width - 150, y: 400 },
         { x: canvas.width / 2, y: 500 }
       ];
-
+      
       game.fielders = game.initialFielderPositions.map(pos => ({
         x: pos.x,
         y: pos.y,
@@ -350,7 +350,7 @@ const CricketGame = () => {
         vx: 0,
         vy: 0
       }));
-
+      
       // Generate yellow-clad Chepauk crowd around boundary
       game.crowd = [];
       const numCrowdMembers = 84;
@@ -365,7 +365,7 @@ const CricketGame = () => {
           size: 4 + Math.random() * 2
         });
       }
-
+      
       game.ball = null;
       game.hitBall = null;
       game.currentShot = null;
@@ -378,7 +378,7 @@ const CricketGame = () => {
       game.currentBallIndex = 0;
       game.lastShotName = null;
     };
-
+    
     const resetFielderPositions = () => {
       game.fielders.forEach((fielder, i) => {
         fielder.x = game.initialFielderPositions[i].x;
@@ -387,13 +387,13 @@ const CricketGame = () => {
         fielder.vy = 0;
       });
     };
-
+    
     const startCountdown = () => {
       if (game.isGameOver) return;
       game.countdownActive = true;
       let currentCount = 2;
       setCountdown(currentCount);
-
+      
       const countdownInterval = setInterval(() => {
         if (game.isGameOver) {
           clearInterval(countdownInterval);
@@ -411,15 +411,15 @@ const CricketGame = () => {
         }
       }, 600);
     };
-
+    
     const startBallDelivery = () => {
       if (game.isGameOver || game.waitingForNextBall || game.countdownActive) return;
-
+      
       resetFielderPositions();
-
+      
       const currentSpeed = game.ballSpeedPattern[Math.min(game.currentBallIndex, game.ballSpeedPattern.length - 1)];
       const lineDrift = (Math.random() - 0.5) * 16;
-
+      
       game.ball = {
         x: canvas.width / 2 + lineDrift,
         y: 80,
@@ -431,32 +431,33 @@ const CricketGame = () => {
       game.ballInAir = true;
       game.hitBall = null;
       game.currentShot = null;
+      game.catchAttempt = null;
     };
-
+    
     const checkTiming = () => {
       if (!game.ball) return false;
-
+      
       const batsmanTop = game.batsman.y - 20;
       const perfectZoneStart = batsmanTop - 20;
       const perfectZoneEnd = batsmanTop + 20;
-
+      
       return game.ball.y >= perfectZoneStart && game.ball.y <= perfectZoneEnd;
     };
-
+    
     const hitBall = () => {
       sfx.init();
       // Guard against double clicks or clicks after dismissal
       if (game.isGameOver || !game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
         return;
       }
-
+      
       const isPerfectTiming = checkTiming();
-
+      
       if (isPerfectTiming) {
         sfx.playBatCrack();
         sfx.playSixRoar();
         game.waitingForNextBall = true;
-
+        
         // Dynamic Shot Selection Synced Strictly with Horizontal Velocity:
         // batsmanTop is center of sweet spot (game.batsman.y - 20)
         // timingOffset ranges from -20 to +20:
@@ -467,10 +468,10 @@ const CricketGame = () => {
         const timingOffset = game.ball.y - batsmanTop; // [-20, 20]
         const lineOffset = (game.ball.x - canvas.width / 2); // line drift
         const bias = timingOffset + lineOffset * 0.35;
-
+        
         let currentShot;
         let shotVx;
-
+        
         if (bias < -3.5) {
           // EARLY SWING -> Leg-side shots (Left boundary, vx < -0.15)
           currentShot = pickUniqueShot(LEG_SIDE_SHOTS, game.lastShotName);
@@ -484,11 +485,11 @@ const CricketGame = () => {
           currentShot = pickUniqueShot(STRAIGHT_SHOTS, game.lastShotName);
           shotVx = (Math.random() - 0.5) * 0.15;
         }
-
+        
         // Track last shot name to prevent back-to-back repetitions
         game.lastShotName = currentShot.shortName;
         game.currentShot = currentShot;
-
+        
         // Setup hit ball physics
         game.hitBall = {
           x: game.ball.x,
@@ -499,7 +500,7 @@ const CricketGame = () => {
           trail: [],
           shot: currentShot
         };
-
+        
         game.fielders.forEach(fielder => {
           const dx = game.hitBall.x - fielder.x;
           const dy = game.hitBall.y - fielder.y;
@@ -507,10 +508,10 @@ const CricketGame = () => {
           fielder.vx = (dx / dist) * 3.5;
           fielder.vy = (dy / dist) * 3.5;
         });
-
+        
         game.ball = null;
         game.ballInAir = false;
-
+        
         // SINGLE-SIDE DIRECTIONAL REACTION POPUP:
         // Leg-side shots (vx < -0.15) & Straight shots: Bottom-Left Gutter
         // Off-side shots (vx > 0.15): Bottom-Right Gutter
@@ -526,21 +527,21 @@ const CricketGame = () => {
         addGameTimeout(() => {
           setActiveReaction(prev => prev && prev.id === reaction.id ? null : prev);
         }, 1450);
-
+        
         // IMMEDIATE ZERO-LAG HUD COUNTER UPDATE:
         // Immediately sync RUNS, BALLS LEFT, and SIXES on shot contact
         game.currentSixes += 1;
         game.currentBalls -= 1;
         game.currentBallIndex += 1;
-
+        
         const newSixes = game.currentSixes;
         const newBalls = game.currentBalls;
         const newRuns = newSixes * 6;
-
+        
         setScore(newRuns);
         setSixesInRow(newSixes);
         setBallsLeft(newBalls);
-
+        
         // Check for Match Victory or Next Delivery
         if (newSixes === 6) {
           game.isGameOver = true;
@@ -560,14 +561,14 @@ const CricketGame = () => {
         game.ballInAir = false;
         game.waitingForNextBall = true;
         sfx.playWicketClatter();
-
+        
         // 900ms delay so player sees stumps scatter before modal appears
         addGameTimeout(() => {
           endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
         }, 900);
       }
     };
-
+    
     const endGame = (won, msg) => {
       clearAllGameTimers();
       game.ball = null;
@@ -578,7 +579,7 @@ const CricketGame = () => {
       game.countdownActive = false;
       game.isGameOver = true;
       setCountdown(null);
-
+      
       if (won) {
         sfx.playFanfare();
         setGameState('win');
@@ -588,12 +589,12 @@ const CricketGame = () => {
         setMessage(msg);
       }
     };
-
+    
     const drawField = () => {
       // Chepauk green outfield
       ctx.fillStyle = '#1e5b2a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+      
       // Chepauk Yellow Army crowd around the boundary
       game.crowd.forEach(person => {
         ctx.fillStyle = person.color;
@@ -601,14 +602,14 @@ const CricketGame = () => {
         ctx.arc(person.x, person.y, person.size, 0, Math.PI * 2);
         ctx.fill();
       });
-
+      
       // Boundary rope
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 3.5;
       ctx.beginPath();
       ctx.arc(canvas.width / 2, canvas.height / 2, 280, 0, Math.PI * 2);
       ctx.stroke();
-
+      
       // Boundary cushion markers
       ctx.setLineDash([12, 6]);
       ctx.strokeStyle = '#F9CD05';
@@ -617,11 +618,11 @@ const CricketGame = () => {
       ctx.arc(canvas.width / 2, canvas.height / 2, 285, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
-
+      
       // Chepauk tan clay pitch
       ctx.fillStyle = '#9b7c53';
       ctx.fillRect(canvas.width / 2 - 32, 0, 64, canvas.height);
-
+      
       // Crease line
       ctx.strokeStyle = '#ffffff';
       ctx.lineWidth = 2.5;
@@ -629,16 +630,16 @@ const CricketGame = () => {
       ctx.moveTo(canvas.width / 2 - 42, game.batsman.y - 10);
       ctx.lineTo(canvas.width / 2 + 42, game.batsman.y - 10);
       ctx.stroke();
-
+      
       // Yellow Sweet-Spot Timing Zone
       const batsmanTop = game.batsman.y - 20;
       ctx.fillStyle = 'rgba(249, 205, 5, 0.22)';
       ctx.fillRect(canvas.width / 2 - 60, batsmanTop - 20, 120, 40);
-
+      
       ctx.strokeStyle = 'rgba(249, 205, 5, 0.75)';
       ctx.lineWidth = 2;
       ctx.strokeRect(canvas.width / 2 - 60, batsmanTop - 20, 120, 40);
-
+      
       // Sweet spot label: SWEET SPOT • SIX ZONE
       ctx.fillStyle = 'rgba(249, 205, 5, 0.9)';
       ctx.font = 'bold 10px Arial';
@@ -646,46 +647,46 @@ const CricketGame = () => {
       ctx.fillText('SWEET SPOT • SIX ZONE', canvas.width / 2, batsmanTop - 24);
       ctx.textAlign = 'left';
     };
-
+    
     const drawBatsman = () => {
       const b = game.batsman;
-
+      
       // MS Dhoni #7 in CSK Canary Yellow Jersey
       ctx.fillStyle = '#F9CD05';
       ctx.fillRect(b.x - b.width / 2, b.y - b.height, b.width, b.height);
-
+      
       // Jersey Collar / Trim
       ctx.fillStyle = '#002244';
       ctx.fillRect(b.x - b.width / 2, b.y - b.height, b.width, 4);
-
+      
       // Dhoni Jersey #7
       ctx.fillStyle = '#002244';
       ctx.font = 'bold 12px Arial';
       ctx.textAlign = 'center';
       ctx.fillText('7', b.x, b.y - b.height + 22);
       ctx.textAlign = 'left';
-
+      
       // Helmet (CSK Navy)
       ctx.fillStyle = '#002244';
       ctx.beginPath();
       ctx.arc(b.x, b.y - b.height - 8, 8, 0, Math.PI * 2);
       ctx.fill();
-
+      
       // Face
       ctx.fillStyle = '#ffdbac';
       ctx.beginPath();
       ctx.arc(b.x, b.y - b.height - 5, 5, 0, Math.PI * 2);
       ctx.fill();
-
+      
       // English Willow Bat
       ctx.fillStyle = '#d4a373';
       ctx.fillRect(b.x - b.batWidth / 2, b.y - 25, b.batWidth, b.batHeight);
-
+      
       // Bat Rubber Grip
       ctx.fillStyle = '#ffffff';
       ctx.fillRect(b.x - 3, b.y - 25, 6, b.batHeight);
     };
-
+    
     const drawFielders = () => {
       game.fielders.forEach(fielder => {
         // Opposition death fielders (Navy / Blue)
@@ -693,17 +694,17 @@ const CricketGame = () => {
         ctx.beginPath();
         ctx.arc(fielder.x, fielder.y, fielder.width / 2, 0, Math.PI * 2);
         ctx.fill();
-
+        
         ctx.fillStyle = '#ffdbac';
         ctx.beginPath();
         ctx.arc(fielder.x, fielder.y - 10, 5, 0, Math.PI * 2);
         ctx.fill();
       });
     };
-
+    
     const drawBall = (ball) => {
       if (!ball) return;
-
+      
       ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
       ctx.lineWidth = 2;
       ctx.beginPath();
@@ -712,85 +713,85 @@ const CricketGame = () => {
         else ctx.lineTo(pos.x, pos.y);
       });
       ctx.stroke();
-
+      
       // Red leather cricket ball
       ctx.fillStyle = '#d00000';
       ctx.beginPath();
       ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
       ctx.fill();
-
+      
       // Seam highlight
       ctx.fillStyle = '#ffffff';
       ctx.beginPath();
       ctx.arc(ball.x - 2, ball.y - 2, 2, 0, Math.PI * 2);
       ctx.fill();
     };
-
+    
     const drawCountdown = () => {
       if (countdown !== null) {
         ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
         ctx.fillRect(0, 0, canvas.width, canvas.height);
-
+        
         ctx.fillStyle = '#F9CD05';
         ctx.font = 'bold 110px Arial';
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
         ctx.fillText(countdown.toString(), canvas.width / 2, canvas.height / 2);
-
+        
         ctx.fillStyle = '#ffffff';
         ctx.font = 'bold 22px Arial';
         ctx.fillText('Get Ready for Delivery...', canvas.width / 2, canvas.height / 2 + 75);
-
+        
         ctx.textAlign = 'left';
         ctx.textBaseline = 'alphabetic';
       }
     };
-
+    
     const update = () => {
       if (game.ball && game.ballInAir) {
         game.ball.y += game.ball.vy;
         game.ball.trail.push({ x: game.ball.x, y: game.ball.y });
         if (game.ball.trail.length > 15) game.ball.trail.shift();
-
+        
         // Bowled dismissal when ball passes the batting crease without shot
         if (game.ball.y > game.batsman.y + 15 && !game.isGameOver) {
           game.isGameOver = true;
           game.ballInAir = false;
           game.waitingForNextBall = true;
           sfx.playWicketClatter();
-
+          
           // Smooth 900ms delay so player sees stumps scatter
           addGameTimeout(() => {
             endGame(false, 'Missed the ball! Bowled at the death!');
           }, 900);
         }
       }
-
+      
       if (game.hitBall) {
         game.hitBall.x += game.hitBall.vx;
         game.hitBall.y += game.hitBall.vy;
         game.hitBall.vy += 0.15;
-
+        
         game.hitBall.trail.push({ x: game.hitBall.x, y: game.hitBall.y });
         if (game.hitBall.trail.length > 30) game.hitBall.trail.shift();
-
+        
         if (game.hitBall.y < -50 || game.hitBall.x < -50 || game.hitBall.x > canvas.width + 50) {
           game.hitBall = null;
         }
       }
-
+      
       game.fielders.forEach(fielder => {
         fielder.x += fielder.vx;
         fielder.y += fielder.vy;
-
+        
         fielder.vx *= 0.95;
         fielder.vy *= 0.95;
-
+        
         fielder.x = Math.max(20, Math.min(canvas.width - 20, fielder.x));
         fielder.y = Math.max(60, Math.min(canvas.height - 120, fielder.y));
       });
     };
-
+    
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawField();
@@ -798,22 +799,25 @@ const CricketGame = () => {
       drawBatsman();
       drawBall(game.ball);
       drawBall(game.hitBall);
+      
+      // Clean TV broadcast view: redundant in-canvas counter removed
       drawCountdown();
+      
       update();
       game.animationId = requestAnimationFrame(render);
     };
-
+    
     const handleClick = () => {
       hitBall();
     };
-
+    
     const handleKeyDown = (e) => {
       if (e.code === 'Space') {
         e.preventDefault();
         hitBall();
       }
     };
-
+    
     if (gameState === 'playing') {
       if (!game.animationId) {
         initGame();
@@ -822,11 +826,13 @@ const CricketGame = () => {
       }
       canvas.addEventListener('click', handleClick);
       window.addEventListener('keydown', handleKeyDown);
-    } else if (game.animationId) {
-      cancelAnimationFrame(game.animationId);
-      game.animationId = null;
+    } else {
+      if (game.animationId) {
+        cancelAnimationFrame(game.animationId);
+        game.animationId = null;
+      }
     }
-
+    
     return () => {
       if (game.animationId) {
         cancelAnimationFrame(game.animationId);
@@ -836,7 +842,7 @@ const CricketGame = () => {
       window.removeEventListener('keydown', handleKeyDown);
     };
   }, [gameState]);
-
+  
   const startGame = () => {
     sfx.init();
     clearAllGameTimers();
@@ -848,6 +854,7 @@ const CricketGame = () => {
     game.currentBalls = 6;
     game.currentBallIndex = 0;
     game.lastShotName = null;
+    
     setGameState('playing');
     setScore(0);
     setBallsLeft(6);
@@ -856,15 +863,15 @@ const CricketGame = () => {
     setActiveReaction(null);
     setCountdown(null);
   };
-
+  
   const toggleMute = () => {
     sfx.muted = !isMuted;
     setIsMuted(!isMuted);
   };
-
+  
   return (
     <div className="h-screen h-dvh max-h-screen w-screen max-w-full overflow-hidden flex flex-col justify-between items-center bg-gradient-to-br from-slate-950 via-[#0a1324] to-slate-900 select-none relative p-2 md:p-3">
-
+      
       {/* Decoupled Floating Reaction Popup (Single-Side, Direction-Synced) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-40 select-none" aria-hidden="true">
         {activeReaction && (
@@ -894,7 +901,7 @@ const CricketGame = () => {
       {/* Main Stadium Frame - 100% Locked in Place */}
       <div className="w-full max-w-4xl h-full flex flex-col justify-between mx-auto relative z-10">
         <div className="bg-[#0f172a]/95 border-2 border-yellow-400/60 rounded-2xl shadow-2xl p-2.5 md:p-3.5 w-full h-full max-h-full flex flex-col justify-between relative backdrop-blur-md overflow-hidden">
-
+          
           {/* Header Bar */}
           {gameState === 'playing' ? (
             <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1e293b]/90 border border-yellow-400/30 rounded-xl shrink-0 h-12">
@@ -906,8 +913,8 @@ const CricketGame = () => {
                   MS DHONI #7
                 </span>
               </div>
-
-              {/* Top Scorebug HUD */}
+              
+              {/* Top Scorebug HUD: Live updates immediately on every shot without lag */}
               <div className="flex items-center gap-1.5 sm:gap-3 font-mono shrink-0">
                 <div className="text-center px-2 py-0.5 rounded bg-black/40 border border-white/10 w-14 sm:w-16 shrink-0">
                   <span className="text-[9px] text-white/60 block leading-none font-sans font-semibold">TARGET</span>
@@ -929,7 +936,7 @@ const CricketGame = () => {
 
               {/* Sound toggle button */}
               <div className="shrink-0 w-24 flex justify-end">
-                <button
+                <button 
                   onClick={toggleMute}
                   className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-white/70 text-xs font-mono border border-white/10 transition-colors shrink-0 cursor-pointer"
                   title={isMuted ? 'Unmute' : 'Mute'}
@@ -941,7 +948,7 @@ const CricketGame = () => {
             </div>
           ) : (
             <div className="flex justify-end mb-1 shrink-0 h-8">
-              <button
+              <button 
                 onClick={toggleMute}
                 className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-white/70 text-xs font-mono border border-white/10 transition-colors cursor-pointer"
               >
@@ -950,7 +957,7 @@ const CricketGame = () => {
               </button>
             </div>
           )}
-
+          
           {/* State: Start Screen */}
           {gameState === 'start' && (
             <div className="flex-1 flex flex-col justify-between py-2 text-center overflow-y-auto">
@@ -965,7 +972,7 @@ const CricketGame = () => {
                   Hit 6 consecutive maximums with MS Dhoni #7 to rescue CSK in the final over! ⚡
                 </p>
               </div>
-
+              
               <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 text-left">
                 {/* Challenge Card */}
                 <div className="bg-[#1e293b]/80 border border-yellow-400/30 rounded-xl p-3.5 flex flex-col justify-between">
@@ -987,7 +994,7 @@ const CricketGame = () => {
                     </p>
                   </div>
                 </div>
-
+                
                 {/* How to Play */}
                 <div className="bg-[#1e293b]/60 border border-white/10 rounded-xl p-3.5">
                   <h3 className="font-bold text-yellow-400 text-sm mb-2 flex items-center gap-1.5">
@@ -1017,7 +1024,7 @@ const CricketGame = () => {
                   </ul>
                 </div>
               </div>
-
+              
               <div className="text-center pt-1">
                 <button
                   onClick={startGame}
@@ -1028,7 +1035,7 @@ const CricketGame = () => {
               </div>
             </div>
           )}
-
+          
           {/* State: Playing Canvas View (Zero-Scroll Responsive Fit) */}
           {gameState === 'playing' && (
             <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden my-0.5">
@@ -1040,7 +1047,7 @@ const CricketGame = () => {
               />
             </div>
           )}
-
+          
           {/* State: Victory Screen (Smooth 0.9s Delayed Modal) */}
           {gameState === 'win' && (
             <div className="animate-modal-fade flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
@@ -1068,7 +1075,7 @@ const CricketGame = () => {
               </button>
             </div>
           )}
-
+          
           {/* State: Heartbreak Defeat Screen (Guaranteed to show on any miss/mistime on balls 1-6) */}
           {gameState === 'lose' && (
             <div className="animate-modal-fade flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
@@ -1105,8 +1112,10 @@ const CricketGame = () => {
               </p>
             </div>
           )}
+
         </div>
       </div>
+
     </div>
   );
 };
