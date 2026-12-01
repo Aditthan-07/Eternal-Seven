@@ -74,6 +74,21 @@ const CricketGame = () => {
         batHeight: 8
       };
 
+      // Generate yellow-clad Chepauk crowd around boundary
+      game.crowd = [];
+      const numCrowdMembers = 84;
+      for (let i = 0; i < numCrowdMembers; i++) {
+        const angle = (i / numCrowdMembers) * Math.PI * 2;
+        const radius = 290 + Math.random() * 16;
+        const isYellow = Math.random() > 0.3;
+        game.crowd.push({
+          x: canvas.width / 2 + Math.cos(angle) * radius,
+          y: canvas.height / 2 + Math.sin(angle) * radius,
+          color: isYellow ? '#F9CD05' : '#002244',
+          size: 4 + Math.random() * 2
+        });
+      }
+
       game.ball = null;
       game.hitBall = null;
       game.currentShot = null;
@@ -86,9 +101,33 @@ const CricketGame = () => {
     };
 
     const drawField = () => {
-      // Base stadium backdrop
-      ctx.fillStyle = '#0f172a';
+      // Chepauk green outfield
+      ctx.fillStyle = '#1e5b2a';
       ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+      // Chepauk Yellow Army crowd around the boundary
+      game.crowd.forEach(person => {
+        ctx.fillStyle = person.color;
+        ctx.beginPath();
+        ctx.arc(person.x, person.y, person.size, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Boundary rope
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 3.5;
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, canvas.height / 2, 280, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Boundary cushion markers
+      ctx.setLineDash([12, 6]);
+      ctx.strokeStyle = '#F9CD05';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.arc(canvas.width / 2, canvas.height / 2, 285, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.setLineDash([]);
     };
 
     const update = () => {};
