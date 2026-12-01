@@ -184,33 +184,55 @@ const CricketGame = () => {
       game.currentShot = null;
     };
 
+    const checkTiming = () => {
+      if (!game.ball) return false;
+
+      const batsmanTop = game.batsman.y - 20;
+      const perfectZoneStart = batsmanTop - 20;
+      const perfectZoneEnd = batsmanTop + 20;
+
+      return game.ball.y >= perfectZoneStart && game.ball.y <= perfectZoneEnd;
+    };
+
     const hitBall = () => {
       if (!game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
         return;
       }
 
-      game.waitingForNextBall = true;
-      const currentShot = LEG_SIDE_SHOTS[0];
-      game.currentShot = currentShot;
+      const isPerfectTiming = checkTiming();
 
-      game.hitBall = {
-        x: game.ball.x,
-        y: game.ball.y,
-        vx: currentShot.vx,
-        vy: currentShot.vy,
-        radius: 6,
-        trail: [],
-        shot: currentShot
-      };
+      if (isPerfectTiming) {
+        game.waitingForNextBall = true;
+        const currentShot = LEG_SIDE_SHOTS[0];
+        game.currentShot = currentShot;
 
-      game.ball = null;
-      game.ballInAir = false;
-      game.currentBallIndex += 1;
+        game.hitBall = {
+          x: game.ball.x,
+          y: game.ball.y,
+          vx: currentShot.vx + (Math.random() - 0.5) * 0.8,
+          vy: currentShot.vy + (Math.random() - 0.5) * 0.6,
+          radius: 6,
+          trail: [],
+          shot: currentShot
+        };
 
-      setTimeout(() => {
-        game.waitingForNextBall = false;
-        startCountdown();
-      }, 1000);
+        game.fielders.forEach(fielder => {
+          const dx = game.hitBall.x - fielder.x;
+          const dy = game.hitBall.y - fielder.y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          fielder.vx = (dx / dist) * 3.5;
+          fielder.vy = (dy / dist) * 3.5;
+        });
+
+        game.ball = null;
+        game.ballInAir = false;
+        game.currentBallIndex += 1;
+
+        setTimeout(() => {
+          game.waitingForNextBall = false;
+          startCountdown();
+        }, 1000);
+      }
     };
 
     const drawField = () => {
@@ -253,6 +275,22 @@ const CricketGame = () => {
       ctx.moveTo(canvas.width / 2 - 42, game.batsman.y - 10);
       ctx.lineTo(canvas.width / 2 + 42, game.batsman.y - 10);
       ctx.stroke();
+
+      // Yellow Sweet-Spot Timing Zone
+      const batsmanTop = game.batsman.y - 20;
+      ctx.fillStyle = 'rgba(249, 205, 5, 0.22)';
+      ctx.fillRect(canvas.width / 2 - 60, batsmanTop - 20, 120, 40);
+
+      ctx.strokeStyle = 'rgba(249, 205, 5, 0.75)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(canvas.width / 2 - 60, batsmanTop - 20, 120, 40);
+
+      // Sweet spot label: SWEET SPOT • SIX ZONE
+      ctx.fillStyle = 'rgba(249, 205, 5, 0.9)';
+      ctx.font = 'bold 10px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('SWEET SPOT • SIX ZONE', canvas.width / 2, batsmanTop - 24);
+      ctx.textAlign = 'left';
     };
 
     const drawBatsman = () => {
