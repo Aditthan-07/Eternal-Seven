@@ -343,12 +343,29 @@ const CricketGame = () => {
           setActiveReaction(prev => prev && prev.id === reaction.id ? null : prev);
         }, 1450);
 
+        // IMMEDIATE ZERO-LAG HUD COUNTER UPDATE:
+        // Immediately sync RUNS, BALLS LEFT, and SIXES on shot contact
+        game.currentSixes += 1;
+        game.currentBalls -= 1;
         game.currentBallIndex += 1;
 
-        setTimeout(() => {
-          game.waitingForNextBall = false;
-          startCountdown();
-        }, 1000);
+        const newSixes = game.currentSixes;
+        const newBalls = game.currentBalls;
+        const newRuns = newSixes * 6;
+
+        setScore(newRuns);
+        setSixesInRow(newSixes);
+        setBallsLeft(newBalls);
+
+        // Check for Match Victory or Next Delivery
+        if (newSixes === 6) {
+          endGame(true, `You saved CSK! MS Dhoni finishes off in style with an iconic ${currentShot.shortName}! 🦁🏆`);
+        } else if (newBalls > 0) {
+          setTimeout(() => {
+            game.waitingForNextBall = false;
+            startCountdown();
+          }, 1000);
+        }
       } else {
         // Mistimed swing: transition to Game Over
         game.ballInAir = false;
@@ -813,6 +830,13 @@ const CricketGame = () => {
               />
             </div>
           )}
+
+          {/* Bottom Instruction Pill */}
+          <div className="shrink-0 h-9 flex items-center justify-center py-0.5 z-20">
+            <p className="text-slate-950 font-black text-[11px] sm:text-xs md:text-sm bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-4 sm:px-6 py-1.5 rounded-full shadow-lg border border-yellow-300 flex items-center gap-1.5 text-center">
+              <span>⚡ Click or press <kbd className="bg-slate-950 text-yellow-400 px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold">SPACEBAR</kbd> when ball enters SWEET SPOT • SIX ZONE!</span>
+            </p>
+          </div>
         </div>
       </div>
     </div>
