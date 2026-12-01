@@ -629,23 +629,36 @@ const CricketGame = () => {
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white select-none relative">
-      {activeReaction && activeReaction.side === 'left' && (
-        <div key={activeReaction.id} className="pointer-events-none mr-4 hidden md:flex flex-col justify-end pb-10">
-          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)] backdrop-blur-md whitespace-nowrap">
-            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
-              6
-            </span>
-            <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
-              6! {activeReaction.shortName}
-            </span>
-            <span className="text-white/60 text-xs font-mono">
-              • {activeReaction.distance}
-            </span>
+    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-[#0a1324] to-slate-900 select-none relative p-2 md:p-3">
+
+      {/* Decoupled Floating Reaction Popup (Single-Side, Direction-Synced) */}
+      <div className="fixed inset-0 pointer-events-none overflow-hidden z-40 select-none" aria-hidden="true">
+        {activeReaction && (
+          <div
+            key={activeReaction.id}
+            className={`absolute bottom-10 ${
+              activeReaction.side === 'right' 
+                ? 'right-3 sm:right-6 md:right-8 items-end' 
+                : 'left-3 sm:left-6 md:left-8 items-start'
+            } pointer-events-none flex flex-col`}
+          >
+            <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)] backdrop-blur-md whitespace-nowrap">
+              <span className="w-5 h-5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+                6
+              </span>
+              <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
+                6! {activeReaction.shortName}
+              </span>
+              <span className="text-white/60 text-xs font-mono">
+                • {activeReaction.distance}
+              </span>
+            </div>
           </div>
-        </div>
-      )}
-      <div className="w-full max-w-4xl p-4">
+        )}
+      </div>
+
+      {/* Main Stadium Frame - 100% Locked in Place */}
+      <div className="w-full max-w-4xl flex flex-col justify-between mx-auto relative z-10">
         {gameState === 'start' && (
           <div className="text-center">
             <h1 className="text-3xl font-black text-yellow-400 mb-4">
@@ -671,21 +684,6 @@ const CricketGame = () => {
           </div>
         )}
       </div>
-      {activeReaction && activeReaction.side === 'right' && (
-        <div key={activeReaction.id} className="pointer-events-none ml-4 hidden md:flex flex-col justify-end pb-10">
-          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)] backdrop-blur-md whitespace-nowrap">
-            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
-              6
-            </span>
-            <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
-              6! {activeReaction.shortName}
-            </span>
-            <span className="text-white/60 text-xs font-mono">
-              • {activeReaction.distance}
-            </span>
-          </div>
-        </div>
-      )}
     </div>
   );
 };
