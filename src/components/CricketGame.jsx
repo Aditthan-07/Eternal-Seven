@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Volume2, VolumeX } from 'lucide-react';
+import { Trophy, XCircle, Volume2, VolumeX } from 'lucide-react';
 
 // Directional Shot Pools (Guarantees back-to-back shot names are never identical)
 const LEG_SIDE_SHOTS = [
@@ -264,7 +264,7 @@ const CricketGame = () => {
   useEffect(() => {
     const handleGlobalKey = (e) => {
       if (e.code === 'Space') {
-        if (gameState === 'start') {
+        if (gameState === 'start' || gameState === 'win' || gameState === 'lose') {
           e.preventDefault();
           startGame();
         }
@@ -973,6 +973,56 @@ const CricketGame = () => {
                 height={700}
                 className="w-full max-w-[600px] aspect-[6/7] border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer"
               />
+            </div>
+          )}
+
+          {/* State: Victory Screen */}
+          {gameState === 'win' && (
+            <div className="flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
+              <Trophy className="w-16 h-16 md:w-20 md:h-20 mx-auto text-yellow-400 mb-2 drop-shadow-[0_0_20px_rgba(249,205,5,0.6)]" />
+              <h2 className="text-2xl md:text-4xl font-black text-yellow-400 mb-1">
+                THALA FINISHES OFF IN STYLE! 🏆
+              </h2>
+              <p className="text-sm md:text-base font-bold text-white/90 mb-3">{message}</p>
+              <div className="bg-[#1e293b]/80 border border-yellow-400/30 rounded-xl p-4 mb-4 max-w-md w-full">
+                <p className="text-sm md:text-base text-yellow-400 font-bold mb-1">
+                  🔥 You launched 6 consecutive maximums! 🔥
+                </p>
+                <p className="text-xs text-white/70">
+                  Chepauk remains an unconquered fortress thanks to Thala Dhoni! 🦁
+                </p>
+              </div>
+              <button
+                onClick={startGame}
+                className="px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg hover:brightness-110 active:scale-95 transition-all shadow-lg cursor-pointer"
+              >
+                🎮 Play Again (SPACEBAR) 🎮
+              </button>
+            </div>
+          )}
+
+          {/* State: Heartbreak Defeat Screen */}
+          {gameState === 'lose' && (
+            <div className="flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
+              <XCircle className="w-16 h-16 md:w-20 md:h-20 mx-auto text-red-500 mb-2 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
+              <h2 className="text-2xl md:text-4xl font-black text-red-400 mb-1">
+                HEARTBREAK AT CHEPAUK 😢
+              </h2>
+              <p className="text-sm md:text-base font-bold text-white/80 mb-3">{message}</p>
+              <div className="bg-[#1e293b]/80 border border-red-500/30 rounded-xl p-4 mb-4 max-w-md w-full">
+                <p className="text-sm text-white/80 font-bold mb-1">
+                  You hit <span className="text-yellow-400">{sixesInRow}</span> sixes in a row ({score}/36 Runs).
+                </p>
+                <p className="text-xs text-white/60">
+                  Needed 6 consecutive maximums in the final over to save CSK!
+                </p>
+              </div>
+              <button
+                onClick={startGame}
+                className="px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg hover:brightness-110 active:scale-95 transition-all shadow-lg cursor-pointer"
+              >
+                🔄 Try Again (SPACEBAR) 🔄
+              </button>
             </div>
           )}
 
