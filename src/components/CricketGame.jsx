@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { Volume2, VolumeX } from 'lucide-react';
 
 // Directional Shot Pools (Guarantees back-to-back shot names are never identical)
 const LEG_SIDE_SHOTS = [
@@ -618,6 +619,9 @@ const CricketGame = () => {
 
   const startGame = () => {
     const game = gameRef.current;
+    game.currentSixes = 0;
+    game.currentBalls = 6;
+    game.currentBallIndex = 0;
     game.lastShotName = null;
     setGameState('playing');
     setScore(0);
@@ -626,6 +630,10 @@ const CricketGame = () => {
     setMessage('');
     setActiveReaction(null);
     setCountdown(null);
+  };
+
+  const toggleMute = () => {
+    setIsMuted(!isMuted);
   };
 
   return (
@@ -659,30 +667,153 @@ const CricketGame = () => {
 
       {/* Main Stadium Frame - 100% Locked in Place */}
       <div className="w-full max-w-4xl flex flex-col justify-between mx-auto relative z-10">
-        {gameState === 'start' && (
-          <div className="text-center">
-            <h1 className="text-3xl font-black text-yellow-400 mb-4">
-              ETERNAL SEVEN • SAVE CSK!
-            </h1>
-            <button
-              onClick={startGame}
-              className="px-8 py-3 rounded-xl bg-yellow-400 text-slate-950 font-black"
-            >
-              START CHASE
-            </button>
-          </div>
-        )}
+        <div className="bg-[#0f172a]/95 border-2 border-yellow-400/60 rounded-2xl shadow-2xl p-2.5 md:p-3.5 w-full flex flex-col justify-between relative backdrop-blur-md">
 
-        {gameState === 'playing' && (
-          <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden my-0.5">
-            <canvas
-              ref={canvasRef}
-              width={600}
-              height={700}
-              className="w-full max-w-[600px] aspect-[6/7] border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer"
-            />
-          </div>
-        )}
+          {/* Header Bar */}
+          {gameState === 'playing' ? (
+            <div className="flex items-center justify-between gap-2 px-3 py-1.5 bg-[#1e293b]/90 border border-yellow-400/30 rounded-xl shrink-0 h-12">
+              <div className="flex items-center gap-2 shrink-0 w-44">
+                <div className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-[11px] font-mono font-bold uppercase shrink-0">
+                  🦁 CHEPAUK FORTRESS
+                </div>
+                <span className="text-white font-black text-xs sm:text-sm tracking-wide hidden sm:inline truncate">
+                  MS DHONI #7
+                </span>
+              </div>
+
+              {/* Top Scorebug HUD */}
+              <div className="flex items-center gap-1.5 sm:gap-3 font-mono shrink-0">
+                <div className="text-center px-2 py-0.5 rounded bg-black/40 border border-white/10 w-14 sm:w-16 shrink-0">
+                  <span className="text-[9px] text-white/60 block leading-none font-sans font-semibold">TARGET</span>
+                  <span className="text-xs sm:text-sm font-black text-yellow-400">36</span>
+                </div>
+                <div className="text-center px-2 py-0.5 rounded bg-black/40 border border-white/10 w-14 sm:w-16 shrink-0">
+                  <span className="text-[9px] text-white/60 block leading-none font-sans font-semibold">RUNS</span>
+                  <span className="text-xs sm:text-sm font-black text-green-400">{score}/36</span>
+                </div>
+                <div className="text-center px-2 py-0.5 rounded bg-black/40 border border-white/10 w-14 sm:w-16 shrink-0">
+                  <span className="text-[9px] text-white/60 block leading-none font-sans font-semibold">BALLS</span>
+                  <span className="text-xs sm:text-sm font-black text-white">{ballsLeft}</span>
+                </div>
+                <div className="text-center px-2 py-0.5 rounded bg-black/40 border border-yellow-400/40 w-14 sm:w-16 shrink-0">
+                  <span className="text-[9px] text-yellow-400/80 block leading-none font-sans font-semibold">SIXES</span>
+                  <span className="text-xs sm:text-sm font-black text-yellow-400">{sixesInRow}/6</span>
+                </div>
+              </div>
+
+              {/* Sound toggle button */}
+              <div className="shrink-0 w-24 flex justify-end">
+                <button
+                  onClick={toggleMute}
+                  className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/5 hover:bg-white/10 text-white/70 text-xs font-mono border border-white/10 transition-colors shrink-0 cursor-pointer"
+                  title={isMuted ? 'Unmute' : 'Mute'}
+                >
+                  {isMuted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-yellow-400" />}
+                  <span className="hidden md:inline">{isMuted ? 'Muted' : 'Sound ON'}</span>
+                </button>
+              </div>
+            </div>
+          ) : (
+            <div className="flex justify-end mb-1 shrink-0 h-8">
+              <button
+                onClick={toggleMute}
+                className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/5 hover:bg-white/10 text-white/70 text-xs font-mono border border-white/10 transition-colors cursor-pointer"
+              >
+                {isMuted ? <VolumeX className="w-3.5 h-3.5 text-red-400" /> : <Volume2 className="w-3.5 h-3.5 text-yellow-400" />}
+                <span>{isMuted ? 'Muted' : 'Sound ON'}</span>
+              </button>
+            </div>
+          )}
+
+          {/* State: Start Screen */}
+          {gameState === 'start' && (
+            <div className="flex-1 flex flex-col justify-between py-2 text-center overflow-y-auto">
+              <div>
+                <div className="inline-flex items-center gap-2 px-3 py-0.5 rounded-full bg-yellow-400/10 border border-yellow-400/30 text-yellow-400 text-xs font-mono font-bold uppercase mb-1">
+                  🦁 CHEPAUK FORTRESS • MS DHONI #7
+                </div>
+                <h1 className="text-3xl md:text-4xl font-black text-center mb-1 bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-500 bg-clip-text text-transparent">
+                  ETERNAL SEVEN • SAVE CSK!
+                </h1>
+                <p className="text-center text-white/80 text-xs md:text-sm font-semibold mb-3">
+                  Hit 6 consecutive maximums with MS Dhoni #7 to rescue CSK in the final over! ⚡
+                </p>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3 mb-3 text-left">
+                {/* Challenge Card */}
+                <div className="bg-[#1e293b]/80 border border-yellow-400/30 rounded-xl p-3.5 flex flex-col justify-between">
+                  <div>
+                    <div className="flex items-center mb-1.5">
+                      <span className="text-xl mr-2">🔥</span>
+                      <h2 className="text-base font-black text-yellow-400">Chepauk Finale Challenge</h2>
+                    </div>
+                    <p className="text-white/90 text-xs md:text-sm mb-1.5 font-medium leading-relaxed">
+                      CSK needs 36 runs off the final 6 balls against the death attack... but <span className="font-black text-yellow-400">MS DHONI #7</span> is on strike!
+                    </p>
+                    <p className="text-white/80 text-xs md:text-sm mb-2 font-medium leading-relaxed">
+                      Hit <span className="font-black text-yellow-400">6 consecutive maximums</span> into the Chepauk stands to seal the impossible championship win!
+                    </p>
+                  </div>
+                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2">
+                    <p className="text-red-400 font-bold text-xs">
+                      ⚠️ Fail, and the streak ends: "Will Chepauk fall tonight?" ⚠️
+                    </p>
+                  </div>
+                </div>
+
+                {/* How to Play */}
+                <div className="bg-[#1e293b]/60 border border-white/10 rounded-xl p-3.5">
+                  <h3 className="font-bold text-yellow-400 text-sm mb-2 flex items-center gap-1.5">
+                    <span>📖</span> How to Play (Single Button)
+                  </h3>
+                  <ul className="text-white/80 space-y-1.5 text-xs">
+                    <li className="flex items-start">
+                      <span className="text-yellow-400 font-bold mr-1.5">✓</span>
+                      <span>Press <span className="font-black text-yellow-400">SPACEBAR</span> when the ball enters the <span className="font-black text-yellow-400">SWEET SPOT • SIX ZONE</span></span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-green-400 font-bold mr-1.5">✓</span>
+                      <span>Early swing = <span className="font-bold text-green-400">Leg-side Helicopter, Slog Sweep or Flick!</span></span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-amber-400 font-bold mr-1.5">✓</span>
+                      <span>Centered timing = <span className="font-bold text-amber-400">Straight Down the Ground!</span></span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-blue-400 font-bold mr-1.5">✓</span>
+                      <span>Late swing = <span className="font-bold text-blue-400">Off-side Inside-Out, Upper Cut, or Cover Drive!</span></span>
+                    </li>
+                    <li className="flex items-start">
+                      <span className="text-red-400 font-bold mr-1.5">✗</span>
+                      <span>Mistiming or swing miss = <span className="font-bold text-red-400">Wicket / Match Over</span></span>
+                    </li>
+                  </ul>
+                </div>
+              </div>
+
+              <div className="text-center pt-1">
+                <button
+                  onClick={startGame}
+                  className="w-full sm:w-auto px-10 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-xl hover:brightness-110 active:scale-95 transition-all shadow-lg shadow-yellow-500/20 cursor-pointer"
+                >
+                  🚀 START CHASE • SPACEBAR 🚀
+                </button>
+              </div>
+            </div>
+          )}
+
+          {gameState === 'playing' && (
+            <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden my-0.5">
+              <canvas
+                ref={canvasRef}
+                width={600}
+                height={700}
+                className="w-full max-w-[600px] aspect-[6/7] border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer"
+              />
+            </div>
+          )}
+        </div>
       </div>
     </div>
   );
