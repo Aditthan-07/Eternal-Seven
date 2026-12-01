@@ -90,6 +90,143 @@ const pickUniqueShot = (pool, lastShotName) => {
   return selectionPool[Math.floor(Math.random() * selectionPool.length)];
 };
 
+// Lightweight Synthesized Web Audio Engine (Zero external dependencies)
+class SoundFx {
+  constructor() {
+    this.ctx = null;
+    this.muted = false;
+  }
+
+  init() {
+    if (!this.ctx && typeof window !== 'undefined') {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) this.ctx = new AudioCtx();
+    }
+    if (this.ctx && this.ctx.state === 'suspended') {
+      this.ctx.resume().catch(() => {});
+    }
+  }
+
+  playBatCrack() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    // High-frequency leather impact noise
+    const bufferSize = Math.floor(this.ctx.sampleRate * 0.04);
+    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) output[i] = Math.random() * 2 - 1;
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(2600, t);
+    filter.Q.setValueAtTime(3.0, t);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.9, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.04);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(t);
+    noise.stop(t + 0.045);
+
+    // Body resonance
+    const osc = this.ctx.createOscillator();
+    const oscGain = this.ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(220, t);
+    osc.frequency.exponentialRampToValueAtTime(70, t + 0.08);
+    oscGain.gain.setValueAtTime(0.8, t);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, t + 0.08);
+    osc.connect(oscGain);
+    oscGain.connect(this.ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.085);
+  }
+
+  playSixRoar() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    // Pinkish roaring noise
+    const bufferSize = Math.floor(this.ctx.sampleRate * 1.4);
+    const noiseBuffer = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+      const white = Math.random() * 2 - 1;
+      b0 = 0.99 * b0 + white * 0.05;
+      b1 = 0.96 * b1 + white * 0.11;
+      b2 = 0.86 * b2 + white * 0.25;
+      output[i] = (b0 + b1 + b2) * 0.35;
+    }
+
+    const noise = this.ctx.createBufferSource();
+    noise.buffer = noiseBuffer;
+
+    const filter = this.ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.setValueAtTime(450, t);
+    filter.frequency.linearRampToValueAtTime(1400, t + 0.5);
+    filter.frequency.exponentialRampToValueAtTime(300, t + 1.4);
+
+    const gain = this.ctx.createGain();
+    gain.gain.setValueAtTime(0.01, t);
+    gain.gain.linearRampToValueAtTime(0.7, t + 0.35);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 1.4);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(this.ctx.destination);
+    noise.start(t);
+    noise.stop(t + 1.45);
+  }
+
+  playWicketClatter() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+
+    const freqs = [380, 520, 710];
+    freqs.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, t + idx * 0.03);
+      osc.frequency.exponentialRampToValueAtTime(120, t + idx * 0.03 + 0.18);
+      gain.gain.setValueAtTime(0.4, t + idx * 0.03);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.03 + 0.18);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t + idx * 0.03);
+      osc.stop(t + idx * 0.03 + 0.19);
+    });
+  }
+
+  playFanfare() {
+    if (this.muted || !this.ctx) return;
+    const t = this.ctx.currentTime;
+    const notes = [261.63, 329.63, 392.00, 523.25];
+    notes.forEach((freq, idx) => {
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(freq, t + idx * 0.12);
+      gain.gain.setValueAtTime(0.5, t + idx * 0.12);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + idx * 0.12 + 0.35);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(t + idx * 0.12);
+      osc.stop(t + idx * 0.12 + 0.4);
+    });
+  }
+}
+
+const sfx = new SoundFx();
+
 const CricketGame = () => {
   const canvasRef = useRef(null);
   const [gameState, setGameState] = useState('start');
@@ -264,6 +401,7 @@ const CricketGame = () => {
     };
 
     const hitBall = () => {
+      sfx.init();
       if (!game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
         return;
       }
@@ -271,6 +409,8 @@ const CricketGame = () => {
       const isPerfectTiming = checkTiming();
 
       if (isPerfectTiming) {
+        sfx.playBatCrack();
+        sfx.playSixRoar();
         game.waitingForNextBall = true;
 
         // Dynamic Shot Selection Synced Strictly with Horizontal Velocity:
@@ -370,6 +510,7 @@ const CricketGame = () => {
         // Mistimed swing: transition to Game Over
         game.ballInAir = false;
         game.waitingForNextBall = true;
+        sfx.playWicketClatter();
         endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
       }
     };
@@ -384,6 +525,7 @@ const CricketGame = () => {
       setCountdown(null);
 
       if (won) {
+        sfx.playFanfare();
         setGameState('win');
         setMessage(msg);
       } else {
@@ -559,6 +701,7 @@ const CricketGame = () => {
         if (game.ball.y > game.batsman.y + 15) {
           game.ballInAir = false;
           game.waitingForNextBall = true;
+          sfx.playWicketClatter();
           endGame(false, 'Missed the ball! Bowled at the death!');
         }
       }
@@ -635,6 +778,7 @@ const CricketGame = () => {
   }, [gameState]);
 
   const startGame = () => {
+    sfx.init();
     const game = gameRef.current;
     game.currentSixes = 0;
     game.currentBalls = 6;
@@ -650,6 +794,7 @@ const CricketGame = () => {
   };
 
   const toggleMute = () => {
+    sfx.muted = !isMuted;
     setIsMuted(!isMuted);
   };
 
