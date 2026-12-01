@@ -499,7 +499,10 @@ const CricketGame = () => {
 
         // Check for Match Victory or Next Delivery
         if (newSixes === 6) {
-          endGame(true, `You saved CSK! MS Dhoni finishes off in style with an iconic ${currentShot.shortName}! 🦁🏆`);
+          // Exactly 900ms delay so player watches ball cross the boundary before victory modal
+          setTimeout(() => {
+            endGame(true, `You saved CSK! MS Dhoni finishes off in style with an iconic ${currentShot.shortName}! 🦁🏆`);
+          }, 900);
         } else if (newBalls > 0) {
           setTimeout(() => {
             game.waitingForNextBall = false;
@@ -507,11 +510,15 @@ const CricketGame = () => {
           }, 1000);
         }
       } else {
-        // Mistimed swing: transition to Game Over
+        // Mistimed swing: strictly transition to Game Over without silent reset
         game.ballInAir = false;
         game.waitingForNextBall = true;
         sfx.playWicketClatter();
-        endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
+
+        // 900ms delay so player sees stumps scatter before modal appears
+        setTimeout(() => {
+          endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
+        }, 900);
       }
     };
 
@@ -702,7 +709,11 @@ const CricketGame = () => {
           game.ballInAir = false;
           game.waitingForNextBall = true;
           sfx.playWicketClatter();
-          endGame(false, 'Missed the ball! Bowled at the death!');
+
+          // Smooth 900ms delay so player sees stumps scatter
+          setTimeout(() => {
+            endGame(false, 'Missed the ball! Bowled at the death!');
+          }, 900);
         }
       }
 
@@ -976,9 +987,9 @@ const CricketGame = () => {
             </div>
           )}
 
-          {/* State: Victory Screen */}
+          {/* State: Victory Screen (Smooth 0.9s Delayed Modal) */}
           {gameState === 'win' && (
-            <div className="flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
+            <div className="animate-modal-fade flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
               <Trophy className="w-16 h-16 md:w-20 md:h-20 mx-auto text-yellow-400 mb-2 drop-shadow-[0_0_20px_rgba(249,205,5,0.6)]" />
               <h2 className="text-2xl md:text-4xl font-black text-yellow-400 mb-1">
                 THALA FINISHES OFF IN STYLE! 🏆
@@ -1003,7 +1014,7 @@ const CricketGame = () => {
 
           {/* State: Heartbreak Defeat Screen */}
           {gameState === 'lose' && (
-            <div className="flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
+            <div className="animate-modal-fade flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
               <XCircle className="w-16 h-16 md:w-20 md:h-20 mx-auto text-red-500 mb-2 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
               <h2 className="text-2xl md:text-4xl font-black text-red-400 mb-1">
                 HEARTBREAK AT CHEPAUK 😢
@@ -1026,12 +1037,14 @@ const CricketGame = () => {
             </div>
           )}
 
-          {/* Bottom Instruction Pill */}
-          <div className="shrink-0 h-9 flex items-center justify-center py-0.5 z-20">
-            <p className="text-slate-950 font-black text-[11px] sm:text-xs md:text-sm bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-4 sm:px-6 py-1.5 rounded-full shadow-lg border border-yellow-300 flex items-center gap-1.5 text-center">
-              <span>⚡ Click or press <kbd className="bg-slate-950 text-yellow-400 px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold">SPACEBAR</kbd> when ball enters SWEET SPOT • SIX ZONE!</span>
-            </p>
-          </div>
+          {/* Bottom Instruction Pill (Shown strictly during active play; hidden immediately on game over/win) */}
+          {gameState === 'playing' && (
+            <div className="shrink-0 h-9 flex items-center justify-center py-0.5 z-20">
+              <p className="text-slate-950 font-black text-[11px] sm:text-xs md:text-sm bg-gradient-to-r from-yellow-400 via-amber-300 to-yellow-400 px-4 sm:px-6 py-1.5 rounded-full shadow-lg border border-yellow-300 flex items-center gap-1.5 text-center">
+                <span>⚡ Click or press <kbd className="bg-slate-950 text-yellow-400 px-1.5 py-0.5 rounded text-[10px] sm:text-[11px] font-mono font-bold">SPACEBAR</kbd> when ball enters SWEET SPOT • SIX ZONE!</span>
+              </p>
+            </div>
+          )}
         </div>
       </div>
     </div>
