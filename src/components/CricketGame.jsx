@@ -326,8 +326,14 @@ const CricketGame = () => {
         game.ball = null;
         game.ballInAir = false;
 
+        // SINGLE-SIDE DIRECTIONAL REACTION POPUP:
+        // Leg-side shots (vx < -0.15) & Straight shots: Bottom-Left Gutter
+        // Off-side shots (vx > 0.15): Bottom-Right Gutter
+        const isOffSide = shotVx > 0.15;
+        const side = isOffSide ? 'right' : 'left';
         const reaction = {
           id: Date.now() + Math.random(),
+          side: side,
           shortName: currentShot.shortName,
           distance: `${Math.floor(98 + Math.random() * 24)}m`
         };
@@ -624,11 +630,17 @@ const CricketGame = () => {
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white select-none relative">
-      {activeReaction && (
-        <div key={`${activeReaction.id}-left`} className="pointer-events-none mr-4 hidden md:flex flex-col justify-end pb-10">
-          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)]">
+      {activeReaction && activeReaction.side === 'left' && (
+        <div key={activeReaction.id} className="pointer-events-none mr-4 hidden md:flex flex-col justify-end pb-10">
+          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)] backdrop-blur-md whitespace-nowrap">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+              6
+            </span>
             <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
               6! {activeReaction.shortName}
+            </span>
+            <span className="text-white/60 text-xs font-mono">
+              • {activeReaction.distance}
             </span>
           </div>
         </div>
@@ -659,11 +671,17 @@ const CricketGame = () => {
           </div>
         )}
       </div>
-      {activeReaction && (
-        <div key={`${activeReaction.id}-right`} className="pointer-events-none ml-4 hidden md:flex flex-col justify-end pb-10">
-          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)]">
+      {activeReaction && activeReaction.side === 'right' && (
+        <div key={activeReaction.id} className="pointer-events-none ml-4 hidden md:flex flex-col justify-end pb-10">
+          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)] backdrop-blur-md whitespace-nowrap">
+            <span className="w-5 h-5 rounded-full bg-gradient-to-r from-yellow-500 to-amber-400 text-slate-950 font-black text-xs flex items-center justify-center shrink-0">
+              6
+            </span>
             <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
               6! {activeReaction.shortName}
+            </span>
+            <span className="text-white/60 text-xs font-mono">
+              • {activeReaction.distance}
             </span>
           </div>
         </div>
