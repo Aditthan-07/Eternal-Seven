@@ -863,7 +863,7 @@ const CricketGame = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-gradient-to-br from-slate-950 via-[#0a1324] to-slate-900 select-none relative p-2 md:p-3">
+    <div className="h-screen h-dvh max-h-screen w-screen max-w-full overflow-hidden flex flex-col justify-between items-center bg-gradient-to-br from-slate-950 via-[#0a1324] to-slate-900 select-none relative p-2 md:p-3">
 
       {/* Decoupled Floating Reaction Popup (Single-Side, Direction-Synced) */}
       <div className="fixed inset-0 pointer-events-none overflow-hidden z-40 select-none" aria-hidden="true">
@@ -892,8 +892,8 @@ const CricketGame = () => {
       </div>
 
       {/* Main Stadium Frame - 100% Locked in Place */}
-      <div className="w-full max-w-4xl flex flex-col justify-between mx-auto relative z-10">
-        <div className="bg-[#0f172a]/95 border-2 border-yellow-400/60 rounded-2xl shadow-2xl p-2.5 md:p-3.5 w-full flex flex-col justify-between relative backdrop-blur-md">
+      <div className="w-full max-w-4xl h-full flex flex-col justify-between mx-auto relative z-10">
+        <div className="bg-[#0f172a]/95 border-2 border-yellow-400/60 rounded-2xl shadow-2xl p-2.5 md:p-3.5 w-full h-full max-h-full flex flex-col justify-between relative backdrop-blur-md overflow-hidden">
 
           {/* Header Bar */}
           {gameState === 'playing' ? (
@@ -1029,13 +1029,14 @@ const CricketGame = () => {
             </div>
           )}
 
+          {/* State: Playing Canvas View (Zero-Scroll Responsive Fit) */}
           {gameState === 'playing' && (
             <div className="flex-1 min-h-0 w-full flex items-center justify-center relative overflow-hidden my-0.5">
               <canvas
                 ref={canvasRef}
                 width={600}
                 height={700}
-                className="w-full max-w-[600px] aspect-[6/7] border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer"
+                className="max-h-[72vh] aspect-[6/7] w-auto h-full border-2 border-yellow-400/40 rounded-2xl shadow-2xl object-contain cursor-pointer shrink-0"
               />
             </div>
           )}
