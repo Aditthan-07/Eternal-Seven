@@ -232,6 +232,29 @@ const CricketGame = () => {
           game.waitingForNextBall = false;
           startCountdown();
         }, 1000);
+      } else {
+        // Mistimed swing: transition to Game Over
+        game.ballInAir = false;
+        game.waitingForNextBall = true;
+        endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
+      }
+    };
+
+    const endGame = (won, msg) => {
+      game.ball = null;
+      game.hitBall = null;
+      game.currentShot = null;
+      game.ballInAir = false;
+      game.waitingForNextBall = false;
+      game.countdownActive = false;
+      setCountdown(null);
+
+      if (won) {
+        setGameState('win');
+        setMessage(msg);
+      } else {
+        setGameState('lose');
+        setMessage(msg);
       }
     };
 
@@ -397,6 +420,13 @@ const CricketGame = () => {
         game.ball.y += game.ball.vy;
         game.ball.trail.push({ x: game.ball.x, y: game.ball.y });
         if (game.ball.trail.length > 15) game.ball.trail.shift();
+
+        // Bowled dismissal when ball passes the batting crease without shot
+        if (game.ball.y > game.batsman.y + 15) {
+          game.ballInAir = false;
+          game.waitingForNextBall = true;
+          endGame(false, 'Missed the ball! Bowled at the death!');
+        }
       }
 
       if (game.hitBall) {
