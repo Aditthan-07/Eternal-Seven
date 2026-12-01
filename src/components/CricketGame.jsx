@@ -55,6 +55,20 @@ const CricketGame = () => {
     currentBalls: 6
   });
 
+  // Global key listener for starting game on spacebar
+  useEffect(() => {
+    const handleGlobalKey = (e) => {
+      if (e.code === 'Space') {
+        if (gameState === 'start') {
+          e.preventDefault();
+          startGame();
+        }
+      }
+    };
+    window.addEventListener('keydown', handleGlobalKey);
+    return () => window.removeEventListener('keydown', handleGlobalKey);
+  }, [gameState]);
+
   useEffect(() => {
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -168,6 +182,35 @@ const CricketGame = () => {
       game.ballInAir = true;
       game.hitBall = null;
       game.currentShot = null;
+    };
+
+    const hitBall = () => {
+      if (!game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
+        return;
+      }
+
+      game.waitingForNextBall = true;
+      const currentShot = LEG_SIDE_SHOTS[0];
+      game.currentShot = currentShot;
+
+      game.hitBall = {
+        x: game.ball.x,
+        y: game.ball.y,
+        vx: currentShot.vx,
+        vy: currentShot.vy,
+        radius: 6,
+        trail: [],
+        shot: currentShot
+      };
+
+      game.ball = null;
+      game.ballInAir = false;
+      game.currentBallIndex += 1;
+
+      setTimeout(() => {
+        game.waitingForNextBall = false;
+        startCountdown();
+      }, 1000);
     };
 
     const drawField = () => {
@@ -355,12 +398,25 @@ const CricketGame = () => {
       game.animationId = requestAnimationFrame(render);
     };
 
+    const handleClick = () => {
+      hitBall();
+    };
+
+    const handleKeyDown = (e) => {
+      if (e.code === 'Space') {
+        e.preventDefault();
+        hitBall();
+      }
+    };
+
     if (gameState === 'playing') {
       if (!game.animationId) {
         initGame();
         startCountdown();
         render();
       }
+      canvas.addEventListener('click', handleClick);
+      window.addEventListener('keydown', handleKeyDown);
     } else if (game.animationId) {
       cancelAnimationFrame(game.animationId);
       game.animationId = null;
@@ -371,6 +427,8 @@ const CricketGame = () => {
         cancelAnimationFrame(game.animationId);
         game.animationId = null;
       }
+      canvas.removeEventListener('click', handleClick);
+      window.removeEventListener('keydown', handleKeyDown);
     };
   }, [gameState]);
 
