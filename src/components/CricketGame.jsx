@@ -96,6 +96,7 @@ const CricketGame = () => {
   const [ballsLeft, setBallsLeft] = useState(6);
   const [sixesInRow, setSixesInRow] = useState(0);
   const [message, setMessage] = useState('');
+  const [activeReaction, setActiveReaction] = useState(null);
   const [countdown, setCountdown] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
 
@@ -324,6 +325,17 @@ const CricketGame = () => {
 
         game.ball = null;
         game.ballInAir = false;
+
+        const reaction = {
+          id: Date.now() + Math.random(),
+          shortName: currentShot.shortName,
+          distance: `${Math.floor(98 + Math.random() * 24)}m`
+        };
+        setActiveReaction(reaction);
+        setTimeout(() => {
+          setActiveReaction(prev => prev && prev.id === reaction.id ? null : prev);
+        }, 1450);
+
         game.currentBallIndex += 1;
 
         setTimeout(() => {
@@ -606,11 +618,21 @@ const CricketGame = () => {
     setBallsLeft(6);
     setSixesInRow(0);
     setMessage('');
+    setActiveReaction(null);
     setCountdown(null);
   };
 
   return (
-    <div className="min-h-screen flex flex-col items-center justify-center bg-slate-950 text-white select-none">
+    <div className="min-h-screen flex items-center justify-center bg-slate-950 text-white select-none relative">
+      {activeReaction && (
+        <div key={`${activeReaction.id}-left`} className="pointer-events-none mr-4 hidden md:flex flex-col justify-end pb-10">
+          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)]">
+            <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
+              6! {activeReaction.shortName}
+            </span>
+          </div>
+        </div>
+      )}
       <div className="w-full max-w-4xl p-4">
         {gameState === 'start' && (
           <div className="text-center">
@@ -637,6 +659,15 @@ const CricketGame = () => {
           </div>
         )}
       </div>
+      {activeReaction && (
+        <div key={`${activeReaction.id}-right`} className="pointer-events-none ml-4 hidden md:flex flex-col justify-end pb-10">
+          <div className="animate-float-up flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-slate-900/95 border-2 border-yellow-400/90 shadow-[0_0_20px_rgba(249,205,5,0.4)]">
+            <span className="text-yellow-400 font-black text-xs sm:text-sm tracking-wide">
+              6! {activeReaction.shortName}
+            </span>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -15,3 +15,26 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
 }
+
+@keyframes floatUpFade {
+  0% {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  20% {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+  75% {
+    opacity: 1;
+    transform: translateY(-40px);
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-80px);
+  }
+}
+
+.animate-float-up {
+  animation: floatUpFade 1.4s ease-out forwards;
+}
