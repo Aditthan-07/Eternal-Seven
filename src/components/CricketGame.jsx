@@ -74,6 +74,28 @@ const CricketGame = () => {
         batHeight: 8
       };
 
+      game.initialFielderPositions = [
+        { x: canvas.width / 2, y: 80 },
+        { x: canvas.width / 2 - 150, y: 200 },
+        { x: canvas.width / 2 + 150, y: 200 },
+        { x: canvas.width / 2 - 100, y: 300 },
+        { x: canvas.width / 2 + 100, y: 300 },
+        { x: 100, y: 250 },
+        { x: canvas.width - 100, y: 250 },
+        { x: 150, y: 400 },
+        { x: canvas.width - 150, y: 400 },
+        { x: canvas.width / 2, y: 500 }
+      ];
+
+      game.fielders = game.initialFielderPositions.map(pos => ({
+        x: pos.x,
+        y: pos.y,
+        width: 14,
+        height: 14,
+        vx: 0,
+        vy: 0
+      }));
+
       // Generate yellow-clad Chepauk crowd around boundary
       game.crowd = [];
       const numCrowdMembers = 84;
@@ -98,6 +120,15 @@ const CricketGame = () => {
       game.currentSixes = 0;
       game.currentBalls = 6;
       game.currentBallIndex = 0;
+    };
+
+    const resetFielderPositions = () => {
+      game.fielders.forEach((fielder, i) => {
+        fielder.x = game.initialFielderPositions[i].x;
+        fielder.y = game.initialFielderPositions[i].y;
+        fielder.vx = 0;
+        fielder.vy = 0;
+      });
     };
 
     const drawField = () => {
@@ -181,11 +212,38 @@ const CricketGame = () => {
       ctx.fillRect(b.x - 3, b.y - 25, 6, b.batHeight);
     };
 
-    const update = () => {};
+    const drawFielders = () => {
+      game.fielders.forEach(fielder => {
+        // Opposition death fielders (Navy / Blue)
+        ctx.fillStyle = '#004BA0';
+        ctx.beginPath();
+        ctx.arc(fielder.x, fielder.y, fielder.width / 2, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#ffdbac';
+        ctx.beginPath();
+        ctx.arc(fielder.x, fielder.y - 10, 5, 0, Math.PI * 2);
+        ctx.fill();
+      });
+    };
+
+    const update = () => {
+      game.fielders.forEach(fielder => {
+        fielder.x += fielder.vx;
+        fielder.y += fielder.vy;
+
+        fielder.vx *= 0.95;
+        fielder.vy *= 0.95;
+
+        fielder.x = Math.max(20, Math.min(canvas.width - 20, fielder.x));
+        fielder.y = Math.max(60, Math.min(canvas.height - 120, fielder.y));
+      });
+    };
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawField();
+      drawFielders();
       drawBatsman();
       update();
       game.animationId = requestAnimationFrame(render);
