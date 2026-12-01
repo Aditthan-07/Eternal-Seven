@@ -260,13 +260,42 @@ const CricketGame = () => {
 
       if (isPerfectTiming) {
         game.waitingForNextBall = true;
-        const currentShot = LEG_SIDE_SHOTS[0];
+
+        // Dynamic Shot Selection Synced Strictly with Horizontal Velocity:
+        // batsmanTop is center of sweet spot (game.batsman.y - 20)
+        // timingOffset ranges from -20 to +20:
+        //   negative = early swing (met out in front) -> leg-side shots
+        //   near 0   = centered timing -> straight down the ground
+        //   positive = late swing (met deeper in crease) -> off-side shots
+        const batsmanTop = game.batsman.y - 20;
+        const timingOffset = game.ball.y - batsmanTop; // [-20, 20]
+        const lineOffset = (game.ball.x - canvas.width / 2); // line drift
+        const bias = timingOffset + lineOffset * 0.35;
+
+        let currentShot;
+        let shotVx;
+
+        if (bias < -3.5) {
+          // EARLY SWING -> Leg-side shots (Left boundary, vx < -0.15)
+          currentShot = LEG_SIDE_SHOTS[Math.floor(Math.random() * LEG_SIDE_SHOTS.length)];
+          shotVx = Math.min(-1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
+        } else if (bias > 3.5) {
+          // SLIGHTLY LATE SWING -> Off-side shots (Right boundary, vx > 0.15)
+          currentShot = OFF_SIDE_SHOTS[Math.floor(Math.random() * OFF_SIDE_SHOTS.length)];
+          shotVx = Math.max(1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
+        } else {
+          // CENTERED TIMING -> Straight shot over bowler's head (-0.15 <= vx <= 0.15)
+          currentShot = STRAIGHT_SHOTS[Math.floor(Math.random() * STRAIGHT_SHOTS.length)];
+          shotVx = (Math.random() - 0.5) * 0.15;
+        }
+
         game.currentShot = currentShot;
 
+        // Setup hit ball physics
         game.hitBall = {
           x: game.ball.x,
           y: game.ball.y,
-          vx: currentShot.vx + (Math.random() - 0.5) * 0.8,
+          vx: shotVx,
           vy: currentShot.vy + (Math.random() - 0.5) * 0.6,
           radius: 6,
           trail: [],
