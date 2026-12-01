@@ -131,6 +131,45 @@ const CricketGame = () => {
       });
     };
 
+    const startCountdown = () => {
+      game.countdownActive = true;
+      let currentCount = 2;
+      setCountdown(currentCount);
+
+      const countdownInterval = setInterval(() => {
+        currentCount -= 1;
+        if (currentCount <= 0) {
+          clearInterval(countdownInterval);
+          game.countdownActive = false;
+          setCountdown(null);
+          startBallDelivery();
+        } else {
+          setCountdown(currentCount);
+        }
+      }, 600);
+    };
+
+    const startBallDelivery = () => {
+      if (game.waitingForNextBall || game.countdownActive) return;
+
+      resetFielderPositions();
+
+      const currentSpeed = game.ballSpeedPattern[Math.min(game.currentBallIndex, game.ballSpeedPattern.length - 1)];
+      const lineDrift = (Math.random() - 0.5) * 16;
+
+      game.ball = {
+        x: canvas.width / 2 + lineDrift,
+        y: 80,
+        radius: 6,
+        vy: currentSpeed,
+        trail: [],
+        lineDrift: lineDrift
+      };
+      game.ballInAir = true;
+      game.hitBall = null;
+      game.currentShot = null;
+    };
+
     const drawField = () => {
       // Chepauk green outfield
       ctx.fillStyle = '#1e5b2a';
@@ -227,7 +266,71 @@ const CricketGame = () => {
       });
     };
 
+    const drawBall = (ball) => {
+      if (!ball) return;
+
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ball.trail.forEach((pos, i) => {
+        if (i === 0) ctx.moveTo(pos.x, pos.y);
+        else ctx.lineTo(pos.x, pos.y);
+      });
+      ctx.stroke();
+
+      // Red leather cricket ball
+      ctx.fillStyle = '#d00000';
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.radius, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Seam highlight
+      ctx.fillStyle = '#ffffff';
+      ctx.beginPath();
+      ctx.arc(ball.x - 2, ball.y - 2, 2, 0, Math.PI * 2);
+      ctx.fill();
+    };
+
+    const drawCountdown = () => {
+      if (countdown !== null) {
+        ctx.fillStyle = 'rgba(0, 0, 0, 0.4)';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+        ctx.fillStyle = '#F9CD05';
+        ctx.font = 'bold 110px Arial';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(countdown.toString(), canvas.width / 2, canvas.height / 2);
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = 'bold 22px Arial';
+        ctx.fillText('Get Ready for Delivery...', canvas.width / 2, canvas.height / 2 + 75);
+
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'alphabetic';
+      }
+    };
+
     const update = () => {
+      if (game.ball && game.ballInAir) {
+        game.ball.y += game.ball.vy;
+        game.ball.trail.push({ x: game.ball.x, y: game.ball.y });
+        if (game.ball.trail.length > 15) game.ball.trail.shift();
+      }
+
+      if (game.hitBall) {
+        game.hitBall.x += game.hitBall.vx;
+        game.hitBall.y += game.hitBall.vy;
+        game.hitBall.vy += 0.15;
+
+        game.hitBall.trail.push({ x: game.hitBall.x, y: game.hitBall.y });
+        if (game.hitBall.trail.length > 30) game.hitBall.trail.shift();
+
+        if (game.hitBall.y < -50 || game.hitBall.x < -50 || game.hitBall.x > canvas.width + 50) {
+          game.hitBall = null;
+        }
+      }
+
       game.fielders.forEach(fielder => {
         fielder.x += fielder.vx;
         fielder.y += fielder.vy;
@@ -245,6 +348,9 @@ const CricketGame = () => {
       drawField();
       drawFielders();
       drawBatsman();
+      drawBall(game.ball);
+      drawBall(game.hitBall);
+      drawCountdown();
       update();
       game.animationId = requestAnimationFrame(render);
     };
@@ -252,6 +358,7 @@ const CricketGame = () => {
     if (gameState === 'playing') {
       if (!game.animationId) {
         initGame();
+        startCountdown();
         render();
       }
     } else if (game.animationId) {
