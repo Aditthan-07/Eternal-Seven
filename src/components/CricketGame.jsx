@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// Directional Shot Pools across Leg-Side, Off-Side, and Straight Hits
+// Directional Shot Pools (Guarantees back-to-back shot names are never identical)
 const LEG_SIDE_SHOTS = [
   {
     id: 'helicopter',
@@ -82,6 +82,13 @@ const STRAIGHT_SHOTS = [
   }
 ];
 
+// Helper to select a shot from a pool without repeating the last shot name
+const pickUniqueShot = (pool, lastShotName) => {
+  const candidates = pool.filter(s => s.shortName !== lastShotName);
+  const selectionPool = candidates.length > 0 ? candidates : pool;
+  return selectionPool[Math.floor(Math.random() * selectionPool.length)];
+};
+
 const CricketGame = () => {
   const canvasRef = useRef(null);
   const [gameState, setGameState] = useState('start');
@@ -103,6 +110,8 @@ const CricketGame = () => {
     currentBallIndex: 0,
     hitBall: null,
     currentShot: null,
+    lastShotName: null,
+    catchAttempt: null,
     animationId: null,
     waitingForNextBall: false,
     countdownActive: false,
@@ -191,6 +200,7 @@ const CricketGame = () => {
       game.currentSixes = 0;
       game.currentBalls = 6;
       game.currentBallIndex = 0;
+      game.lastShotName = null;
     };
 
     const resetFielderPositions = () => {
@@ -277,18 +287,20 @@ const CricketGame = () => {
 
         if (bias < -3.5) {
           // EARLY SWING -> Leg-side shots (Left boundary, vx < -0.15)
-          currentShot = LEG_SIDE_SHOTS[Math.floor(Math.random() * LEG_SIDE_SHOTS.length)];
+          currentShot = pickUniqueShot(LEG_SIDE_SHOTS, game.lastShotName);
           shotVx = Math.min(-1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
         } else if (bias > 3.5) {
           // SLIGHTLY LATE SWING -> Off-side shots (Right boundary, vx > 0.15)
-          currentShot = OFF_SIDE_SHOTS[Math.floor(Math.random() * OFF_SIDE_SHOTS.length)];
+          currentShot = pickUniqueShot(OFF_SIDE_SHOTS, game.lastShotName);
           shotVx = Math.max(1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
         } else {
           // CENTERED TIMING -> Straight shot over bowler's head (-0.15 <= vx <= 0.15)
-          currentShot = STRAIGHT_SHOTS[Math.floor(Math.random() * STRAIGHT_SHOTS.length)];
+          currentShot = pickUniqueShot(STRAIGHT_SHOTS, game.lastShotName);
           shotVx = (Math.random() - 0.5) * 0.15;
         }
 
+        // Track last shot name to prevent back-to-back repetitions
+        game.lastShotName = currentShot.shortName;
         game.currentShot = currentShot;
 
         // Setup hit ball physics
@@ -587,6 +599,8 @@ const CricketGame = () => {
   }, [gameState]);
 
   const startGame = () => {
+    const game = gameRef.current;
+    game.lastShotName = null;
     setGameState('playing');
     setScore(0);
     setBallsLeft(6);
