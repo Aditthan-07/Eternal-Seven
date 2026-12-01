@@ -128,6 +128,18 @@ const CricketGame = () => {
       ctx.arc(canvas.width / 2, canvas.height / 2, 285, 0, Math.PI * 2);
       ctx.stroke();
       ctx.setLineDash([]);
+
+      // Chepauk tan clay pitch
+      ctx.fillStyle = '#9b7c53';
+      ctx.fillRect(canvas.width / 2 - 32, 0, 64, canvas.height);
+
+      // Crease line
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      ctx.moveTo(canvas.width / 2 - 42, game.batsman.y - 10);
+      ctx.lineTo(canvas.width / 2 + 42, game.batsman.y - 10);
+      ctx.stroke();
     };
 
     const update = () => {};
