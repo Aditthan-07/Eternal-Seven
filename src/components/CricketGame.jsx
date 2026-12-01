@@ -1,5 +1,30 @@
 import React, { useState, useRef } from 'react';
 
+// Core CSK Final Over Shot Definitions
+const LEG_SIDE_SHOTS = [
+  {
+    id: 'helicopter',
+    name: 'HELICOPTER SIX!',
+    shortName: 'HELICOPTER SHOT',
+    callout: 'WHIPPED OVER DEEP MID-WICKET!',
+    desc: 'Whipped over deep mid-wicket / cow corner',
+    vx: -10.5,
+    vy: -13.8
+  }
+];
+
+const STRAIGHT_SHOTS = [
+  {
+    id: 'straight',
+    name: 'DOWN-THE-GROUND STRAIGHT SIX!',
+    shortName: 'STRAIGHT DOWN THE GROUND',
+    callout: "SMASHED OVER BOWLER'S HEAD!",
+    desc: "Smashed straight over the bowler's head",
+    vx: 0.0,
+    vy: -16.0
+  }
+];
+
 const CricketGame = () => {
   const canvasRef = useRef(null);
   const [gameState, setGameState] = useState('start');
