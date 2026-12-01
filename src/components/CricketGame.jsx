@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 
-// Core CSK Final Over Shot Definitions
+// Directional Shot Pools across Leg-Side, Off-Side, and Straight Hits
 const LEG_SIDE_SHOTS = [
   {
     id: 'helicopter',
@@ -10,6 +10,54 @@ const LEG_SIDE_SHOTS = [
     desc: 'Whipped over deep mid-wicket / cow corner',
     vx: -10.5,
     vy: -13.8
+  },
+  {
+    id: 'slog-sweep',
+    name: 'SLOG SWEEP SIX!',
+    shortName: 'SLOG SWEEP',
+    callout: 'CLEARED DEEP SQUARE LEG!',
+    desc: 'Cleared deep square leg',
+    vx: -12.2,
+    vy: -12.5
+  },
+  {
+    id: 'flick',
+    name: 'FLICK OVER FINE LEG SIX!',
+    shortName: 'FLICK OVER FINE LEG',
+    callout: 'WRISTY PICKUP OVER FINE LEG!',
+    desc: 'Wristy pickup over backward square / fine leg',
+    vx: -14.5,
+    vy: -10.2
+  }
+];
+
+const OFF_SIDE_SHOTS = [
+  {
+    id: 'inside-out',
+    name: 'INSIDE-OUT LOFTED SIX!',
+    shortName: 'INSIDE-OUT SIX',
+    callout: 'CRACKED OVER EXTRA COVER!',
+    desc: 'Cracked over extra cover',
+    vx: 11.2,
+    vy: -13.5
+  },
+  {
+    id: 'upper-cut',
+    name: 'UPPER CUT SIX!',
+    shortName: 'UPPER CUT',
+    callout: 'SLICED HIGH OVER THIRD MAN!',
+    desc: 'Sliced high over third man',
+    vx: 14.5,
+    vy: -10.2
+  },
+  {
+    id: 'cover-drive',
+    name: 'LOFTED COVER DRIVE SIX!',
+    shortName: 'LOFTED COVER DRIVE',
+    callout: 'LOFTED HIGH OVER COVER!',
+    desc: 'Lofted high over cover',
+    vx: 12.0,
+    vy: -13.0
   }
 ];
 
@@ -22,6 +70,15 @@ const STRAIGHT_SHOTS = [
     desc: "Smashed straight over the bowler's head",
     vx: 0.0,
     vy: -16.0
+  },
+  {
+    id: 'long-on',
+    name: 'LONG-ON POWER MAXIMUM SIX!',
+    shortName: 'LONG-ON POWER HIT',
+    callout: 'PUNCHED HIGH OVER LONG-ON!',
+    desc: 'Punched high over long-on',
+    vx: -0.05,
+    vy: -15.8
   }
 ];
 
