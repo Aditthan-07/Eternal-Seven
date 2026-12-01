@@ -142,11 +142,51 @@ const CricketGame = () => {
       ctx.stroke();
     };
 
+    const drawBatsman = () => {
+      const b = game.batsman;
+
+      // MS Dhoni #7 in CSK Canary Yellow Jersey
+      ctx.fillStyle = '#F9CD05';
+      ctx.fillRect(b.x - b.width / 2, b.y - b.height, b.width, b.height);
+
+      // Jersey Collar / Trim
+      ctx.fillStyle = '#002244';
+      ctx.fillRect(b.x - b.width / 2, b.y - b.height, b.width, 4);
+
+      // Dhoni Jersey #7
+      ctx.fillStyle = '#002244';
+      ctx.font = 'bold 12px Arial';
+      ctx.textAlign = 'center';
+      ctx.fillText('7', b.x, b.y - b.height + 22);
+      ctx.textAlign = 'left';
+
+      // Helmet (CSK Navy)
+      ctx.fillStyle = '#002244';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y - b.height - 8, 8, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Face
+      ctx.fillStyle = '#ffdbac';
+      ctx.beginPath();
+      ctx.arc(b.x, b.y - b.height - 5, 5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // English Willow Bat
+      ctx.fillStyle = '#d4a373';
+      ctx.fillRect(b.x - b.batWidth / 2, b.y - 25, b.batWidth, b.batHeight);
+
+      // Bat Rubber Grip
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(b.x - 3, b.y - 25, 6, b.batHeight);
+    };
+
     const update = () => {};
 
     const render = () => {
       ctx.clearRect(0, 0, canvas.width, canvas.height);
       drawField();
+      drawBatsman();
       update();
       game.animationId = requestAnimationFrame(render);
     };
