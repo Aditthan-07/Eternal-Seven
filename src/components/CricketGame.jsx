@@ -237,6 +237,7 @@ const CricketGame = () => {
   const [activeReaction, setActiveReaction] = useState(null);
   const [countdown, setCountdown] = useState(null);
   const [isMuted, setIsMuted] = useState(false);
+  const [canRestart, setCanRestart] = useState(true);
 
   const gameRef = useRef({
     ball: null,
@@ -254,17 +255,52 @@ const CricketGame = () => {
     animationId: null,
     waitingForNextBall: false,
     countdownActive: false,
+    isGameOver: false,
+    activeTimers: [],
     ctx: null,
     canvas: null,
     currentSixes: 0,
     currentBalls: 6
   });
 
+  // Safe timer tracking to prevent unmanaged async resets
+  const addGameTimeout = (fn, delay) => {
+    const game = gameRef.current;
+    const id = setTimeout(() => {
+      game.activeTimers = game.activeTimers.filter(t => t !== id);
+      fn();
+    }, delay);
+    game.activeTimers.push(id);
+    return id;
+  };
+
+  const clearAllGameTimers = () => {
+    const game = gameRef.current;
+    game.activeTimers.forEach(id => clearTimeout(id));
+    game.activeTimers = [];
+  };
+
+  // Cooldown protection: prevent instant accidental restart when Game Over / Victory appears
+  useEffect(() => {
+    if (gameState === 'win' || gameState === 'lose') {
+      setCanRestart(false);
+      const timer = setTimeout(() => {
+        setCanRestart(true);
+      }, 850);
+      return () => clearTimeout(timer);
+    } else {
+      setCanRestart(true);
+    }
+  }, [gameState]);
+
   // Global key listener for starting game on spacebar
   useEffect(() => {
     const handleGlobalKey = (e) => {
       if (e.code === 'Space') {
-        if (gameState === 'start' || gameState === 'win' || gameState === 'lose') {
+        if (gameState === 'start') {
+          e.preventDefault();
+          startGame();
+        } else if ((gameState === 'win' || gameState === 'lose') && canRestart) {
           e.preventDefault();
           startGame();
         }
@@ -272,7 +308,7 @@ const CricketGame = () => {
     };
     window.addEventListener('keydown', handleGlobalKey);
     return () => window.removeEventListener('keydown', handleGlobalKey);
-  }, [gameState]);
+  }, [gameState, canRestart]);
 
   useEffect(() => {
     const canvas = canvasRef.current;
@@ -336,6 +372,7 @@ const CricketGame = () => {
       game.ballInAir = false;
       game.waitingForNextBall = false;
       game.countdownActive = false;
+      game.isGameOver = false;
       game.currentSixes = 0;
       game.currentBalls = 6;
       game.currentBallIndex = 0;
@@ -352,11 +389,17 @@ const CricketGame = () => {
     };
 
     const startCountdown = () => {
+      if (game.isGameOver) return;
       game.countdownActive = true;
       let currentCount = 2;
       setCountdown(currentCount);
 
       const countdownInterval = setInterval(() => {
+        if (game.isGameOver) {
+          clearInterval(countdownInterval);
+          setCountdown(null);
+          return;
+        }
         currentCount -= 1;
         if (currentCount <= 0) {
           clearInterval(countdownInterval);
@@ -370,7 +413,7 @@ const CricketGame = () => {
     };
 
     const startBallDelivery = () => {
-      if (game.waitingForNextBall || game.countdownActive) return;
+      if (game.isGameOver || game.waitingForNextBall || game.countdownActive) return;
 
       resetFielderPositions();
 
@@ -402,7 +445,8 @@ const CricketGame = () => {
 
     const hitBall = () => {
       sfx.init();
-      if (!game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
+      // Guard against double clicks or clicks after dismissal
+      if (game.isGameOver || !game.ball || !game.ballInAir || game.hitBall || game.waitingForNextBall || game.countdownActive) {
         return;
       }
 
@@ -479,7 +523,7 @@ const CricketGame = () => {
           distance: `${Math.floor(98 + Math.random() * 24)}m`
         };
         setActiveReaction(reaction);
-        setTimeout(() => {
+        addGameTimeout(() => {
           setActiveReaction(prev => prev && prev.id === reaction.id ? null : prev);
         }, 1450);
 
@@ -499,36 +543,40 @@ const CricketGame = () => {
 
         // Check for Match Victory or Next Delivery
         if (newSixes === 6) {
+          game.isGameOver = true;
           // Exactly 900ms delay so player watches ball cross the boundary before victory modal
-          setTimeout(() => {
+          addGameTimeout(() => {
             endGame(true, `You saved CSK! MS Dhoni finishes off in style with an iconic ${currentShot.shortName}! 🦁🏆`);
           }, 900);
         } else if (newBalls > 0) {
-          setTimeout(() => {
+          addGameTimeout(() => {
             game.waitingForNextBall = false;
             startCountdown();
           }, 1000);
         }
       } else {
         // Mistimed swing: strictly transition to Game Over without silent reset
+        game.isGameOver = true;
         game.ballInAir = false;
         game.waitingForNextBall = true;
         sfx.playWicketClatter();
 
         // 900ms delay so player sees stumps scatter before modal appears
-        setTimeout(() => {
+        addGameTimeout(() => {
           endGame(false, 'Mistimed! You need ice-cold timing for the SWEET SPOT • SIX ZONE!');
         }, 900);
       }
     };
 
     const endGame = (won, msg) => {
+      clearAllGameTimers();
       game.ball = null;
       game.hitBall = null;
       game.currentShot = null;
       game.ballInAir = false;
       game.waitingForNextBall = false;
       game.countdownActive = false;
+      game.isGameOver = true;
       setCountdown(null);
 
       if (won) {
@@ -705,13 +753,14 @@ const CricketGame = () => {
         if (game.ball.trail.length > 15) game.ball.trail.shift();
 
         // Bowled dismissal when ball passes the batting crease without shot
-        if (game.ball.y > game.batsman.y + 15) {
+        if (game.ball.y > game.batsman.y + 15 && !game.isGameOver) {
+          game.isGameOver = true;
           game.ballInAir = false;
           game.waitingForNextBall = true;
           sfx.playWicketClatter();
 
           // Smooth 900ms delay so player sees stumps scatter
-          setTimeout(() => {
+          addGameTimeout(() => {
             endGame(false, 'Missed the ball! Bowled at the death!');
           }, 900);
         }
@@ -790,7 +839,11 @@ const CricketGame = () => {
 
   const startGame = () => {
     sfx.init();
+    clearAllGameTimers();
     const game = gameRef.current;
+    game.isGameOver = false;
+    game.waitingForNextBall = false;
+    game.countdownActive = false;
     game.currentSixes = 0;
     game.currentBalls = 6;
     game.currentBallIndex = 0;
@@ -1005,14 +1058,17 @@ const CricketGame = () => {
               </div>
               <button
                 onClick={startGame}
-                className="px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg hover:brightness-110 active:scale-95 transition-all shadow-lg cursor-pointer"
+                disabled={!canRestart}
+                className={`px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg transition-all shadow-lg ${
+                  canRestart ? 'hover:brightness-110 active:scale-95 cursor-pointer opacity-100' : 'opacity-80 cursor-not-allowed'
+                }`}
               >
                 🎮 Play Again (SPACEBAR) 🎮
               </button>
             </div>
           )}
 
-          {/* State: Heartbreak Defeat Screen */}
+          {/* State: Heartbreak Defeat Screen (Guaranteed to show on any miss/mistime on balls 1-6) */}
           {gameState === 'lose' && (
             <div className="animate-modal-fade flex-1 flex flex-col justify-center items-center py-4 text-center overflow-y-auto">
               <XCircle className="w-16 h-16 md:w-20 md:h-20 mx-auto text-red-500 mb-2 drop-shadow-[0_0_20px_rgba(239,68,68,0.5)]" />
@@ -1030,7 +1086,10 @@ const CricketGame = () => {
               </div>
               <button
                 onClick={startGame}
-                className="px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg hover:brightness-110 active:scale-95 transition-all shadow-lg cursor-pointer"
+                disabled={!canRestart}
+                className={`px-8 py-3 rounded-xl bg-gradient-to-r from-yellow-500 via-amber-400 to-yellow-500 text-slate-950 font-black text-lg transition-all shadow-lg ${
+                  canRestart ? 'hover:brightness-110 active:scale-95 cursor-pointer opacity-100' : 'opacity-80 cursor-not-allowed'
+                }`}
               >
                 🔄 Try Again (SPACEBAR) 🔄
               </button>
