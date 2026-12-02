@@ -2,7 +2,7 @@
   "name": "eternal-seven",
   "version": "1.0.0",
   "type": "module",
-  "description": "Eternal Seven • Save CSK - 2D Arcade Cricket Challenge with MS Dhoni #7",
+  "description": "Eternal Seven • Save CSK - A fun, kid-friendly single-button 2D arcade cricket game starring MS Dhoni #7",
   "private": true,
   "dependencies": {
     "lucide-react": "^0.263.1",

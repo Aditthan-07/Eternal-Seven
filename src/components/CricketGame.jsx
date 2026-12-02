@@ -969,7 +969,7 @@ const CricketGame = () => {
                   ETERNAL SEVEN • SAVE CSK!
                 </h1>
                 <p className="text-center text-white/80 text-xs md:text-sm font-semibold mb-3">
-                  Hit 6 consecutive maximums with MS Dhoni #7 to rescue CSK in the final over! ⚡
+                  A fun, kid-friendly cricket game! Team up with MS Dhoni #7 and hit 6 sixes in a row to win the big match! ⚡
                 </p>
               </div>
               
@@ -978,19 +978,19 @@ const CricketGame = () => {
                 <div className="bg-[#1e293b]/80 border border-yellow-400/30 rounded-xl p-3.5 flex flex-col justify-between">
                   <div>
                     <div className="flex items-center mb-1.5">
-                      <span className="text-xl mr-2">🔥</span>
-                      <h2 className="text-base font-black text-yellow-400">Chepauk Finale Challenge</h2>
+                      <span className="text-xl mr-2">🏏</span>
+                      <h2 className="text-base font-black text-yellow-400">The Big Chepauk Match!</h2>
                     </div>
                     <p className="text-white/90 text-xs md:text-sm mb-1.5 font-medium leading-relaxed">
-                      CSK needs 36 runs off the final 6 balls against the death attack... but <span className="font-black text-yellow-400">MS DHONI #7</span> is on strike!
+                      CSK needs 36 runs from the final 6 balls, and Captain Cool <span className="font-black text-yellow-400">MS DHONI #7</span> is stepping up to bat!
                     </p>
                     <p className="text-white/80 text-xs md:text-sm mb-2 font-medium leading-relaxed">
-                      Hit <span className="font-black text-yellow-400">6 consecutive maximums</span> into the Chepauk stands to seal the impossible championship win!
+                      Time your swing to smash <span className="font-black text-yellow-400">6 super sixes in a row</span> into the cheering yellow stands and win the trophy!
                     </p>
                   </div>
-                  <div className="bg-red-500/10 border border-red-500/30 rounded-lg p-2">
-                    <p className="text-red-400 font-bold text-xs">
-                      ⚠️ Fail, and the streak ends: "Will Chepauk fall tonight?" ⚠️
+                  <div className="bg-amber-500/10 border border-amber-400/30 rounded-lg p-2">
+                    <p className="text-amber-300 font-bold text-xs">
+                      ⚡ Watch out for fast and sneaky slow balls—one miss ends the over! ⚡
                     </p>
                   </div>
                 </div>
@@ -998,28 +998,28 @@ const CricketGame = () => {
                 {/* How to Play */}
                 <div className="bg-[#1e293b]/60 border border-white/10 rounded-xl p-3.5">
                   <h3 className="font-bold text-yellow-400 text-sm mb-2 flex items-center gap-1.5">
-                    <span>📖</span> How to Play (Single Button)
+                    <span>📖</span> Easy Controls for Kids (One Button!)
                   </h3>
                   <ul className="text-white/80 space-y-1.5 text-xs">
                     <li className="flex items-start">
                       <span className="text-yellow-400 font-bold mr-1.5">✓</span>
-                      <span>Press <span className="font-black text-yellow-400">SPACEBAR</span> when the ball enters the <span className="font-black text-yellow-400">SWEET SPOT • SIX ZONE</span></span>
+                      <span>Click or press <span className="font-black text-yellow-400">SPACEBAR</span> when the ball enters the <span className="font-black text-yellow-400">SWEET SPOT • SIX ZONE</span></span>
                     </li>
                     <li className="flex items-start">
                       <span className="text-green-400 font-bold mr-1.5">✓</span>
-                      <span>Early swing = <span className="font-bold text-green-400">Leg-side Helicopter, Slog Sweep or Flick!</span></span>
+                      <span>Swing early = <span className="font-bold text-green-400">Helicopter, Slog Sweep, or Flick Six!</span></span>
                     </li>
                     <li className="flex items-start">
                       <span className="text-amber-400 font-bold mr-1.5">✓</span>
-                      <span>Centered timing = <span className="font-bold text-amber-400">Straight Down the Ground!</span></span>
+                      <span>Swing right on time = <span className="font-bold text-amber-400">Straight Six over the bowler!</span></span>
                     </li>
                     <li className="flex items-start">
                       <span className="text-blue-400 font-bold mr-1.5">✓</span>
-                      <span>Late swing = <span className="font-bold text-blue-400">Off-side Inside-Out, Upper Cut, or Cover Drive!</span></span>
+                      <span>Swing late = <span className="font-bold text-blue-400">Inside-Out, Upper Cut, or Cover Drive Six!</span></span>
                     </li>
                     <li className="flex items-start">
                       <span className="text-red-400 font-bold mr-1.5">✗</span>
-                      <span>Mistiming or swing miss = <span className="font-bold text-red-400">Wicket / Match Over</span></span>
+                      <span>Miss the timing = <span className="font-bold text-red-400">Out! Tap Try Again anytime to play more</span></span>
                     </li>
                   </ul>
                 </div>
