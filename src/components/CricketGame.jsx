@@ -1,94 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Trophy, XCircle, Volume2, VolumeX } from 'lucide-react';
-
-// Directional Shot Pools (Guarantees back-to-back shot names are never identical)
-const LEG_SIDE_SHOTS = [
-  {
-    id: 'helicopter',
-    name: 'HELICOPTER SIX!',
-    shortName: 'HELICOPTER SHOT',
-    callout: 'WHIPPED OVER DEEP MID-WICKET!',
-    desc: 'Whipped over deep mid-wicket / cow corner',
-    vx: -10.5,
-    vy: -13.8
-  },
-  {
-    id: 'slog-sweep',
-    name: 'SLOG SWEEP SIX!',
-    shortName: 'SLOG SWEEP',
-    callout: 'CLEARED DEEP SQUARE LEG!',
-    desc: 'Cleared deep square leg',
-    vx: -12.2,
-    vy: -12.5
-  },
-  {
-    id: 'flick',
-    name: 'FLICK OVER FINE LEG SIX!',
-    shortName: 'FLICK OVER FINE LEG',
-    callout: 'WRISTY PICKUP OVER FINE LEG!',
-    desc: 'Wristy pickup over backward square / fine leg',
-    vx: -14.5,
-    vy: -10.2
-  }
-];
-
-const OFF_SIDE_SHOTS = [
-  {
-    id: 'inside-out',
-    name: 'INSIDE-OUT LOFTED SIX!',
-    shortName: 'INSIDE-OUT SIX',
-    callout: 'CRACKED OVER EXTRA COVER!',
-    desc: 'Cracked over extra cover',
-    vx: 11.2,
-    vy: -13.5
-  },
-  {
-    id: 'upper-cut',
-    name: 'UPPER CUT SIX!',
-    shortName: 'UPPER CUT',
-    callout: 'SLICED HIGH OVER THIRD MAN!',
-    desc: 'Sliced high over third man',
-    vx: 14.5,
-    vy: -10.2
-  },
-  {
-    id: 'cover-drive',
-    name: 'LOFTED COVER DRIVE SIX!',
-    shortName: 'LOFTED COVER DRIVE',
-    callout: 'LOFTED HIGH OVER COVER!',
-    desc: 'Lofted high over cover',
-    vx: 12.0,
-    vy: -13.0
-  }
-];
-
-const STRAIGHT_SHOTS = [
-  {
-    id: 'straight',
-    name: 'DOWN-THE-GROUND STRAIGHT SIX!',
-    shortName: 'STRAIGHT DOWN THE GROUND',
-    callout: "SMASHED OVER BOWLER'S HEAD!",
-    desc: "Smashed straight over the bowler's head",
-    vx: 0.0,
-    vy: -16.0
-  },
-  {
-    id: 'long-on',
-    name: 'LONG-ON POWER MAXIMUM SIX!',
-    shortName: 'LONG-ON POWER HIT',
-    callout: 'PUNCHED HIGH OVER LONG-ON!',
-    desc: 'Punched high over long-on',
-    vx: -0.05,
-    vy: -15.8
-  }
-];
-
-// Helper to select a shot from a pool without repeating the last shot name
-const pickUniqueShot = (pool, lastShotName) => {
-  const candidates = pool.filter(s => s.shortName !== lastShotName);
-  const selectionPool = candidates.length > 0 ? candidates : pool;
-  return selectionPool[Math.floor(Math.random() * selectionPool.length)];
-};
+import { resolveSixerShot } from '../game/shots';
 
 // Lightweight Synthesized Web Audio Engine (Zero external dependencies)
 class SoundFx {
@@ -469,33 +381,18 @@ const CricketGame = () => {
         const lineOffset = (game.ball.x - canvas.width / 2); // line drift
         const bias = timingOffset + lineOffset * 0.35;
         
-        let currentShot;
-        let shotVx;
-        
-        if (bias < -3.5) {
-          // EARLY SWING -> Leg-side shots (Left boundary, vx < -0.15)
-          currentShot = pickUniqueShot(LEG_SIDE_SHOTS, game.lastShotName);
-          shotVx = Math.min(-1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
-        } else if (bias > 3.5) {
-          // SLIGHTLY LATE SWING -> Off-side shots (Right boundary, vx > 0.15)
-          currentShot = pickUniqueShot(OFF_SIDE_SHOTS, game.lastShotName);
-          shotVx = Math.max(1.0, currentShot.vx + (Math.random() - 0.5) * 0.8);
-        } else {
-          // CENTERED TIMING -> Straight shot over bowler's head (-0.15 <= vx <= 0.15)
-          currentShot = pickUniqueShot(STRAIGHT_SHOTS, game.lastShotName);
-          shotVx = (Math.random() - 0.5) * 0.15;
-        }
-        
+        const { shot: currentShot, vx: shotVx, vy: shotVy } = resolveSixerShot(bias, game.lastShotName);
+
         // Track last shot name to prevent back-to-back repetitions
         game.lastShotName = currentShot.shortName;
         game.currentShot = currentShot;
-        
+
         // Setup hit ball physics
         game.hitBall = {
           x: game.ball.x,
           y: game.ball.y,
           vx: shotVx,
-          vy: currentShot.vy + (Math.random() - 0.5) * 0.6,
+          vy: shotVy,
           radius: 6,
           trail: [],
           shot: currentShot
